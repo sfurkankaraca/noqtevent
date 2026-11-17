@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
@@ -159,6 +160,13 @@ export default function RootLayout({
           <WhatsAppButton />
           <Analytics />
           <SpeedInsights />
+          {/* Çerez onayı (KVKK): Meta Pixel yalnızca onayla yüklenir; kimlik tanımlı değilse bant görünmez. */}
+          <Script
+            src="/noqt-consent.js?v=1"
+            strategy="afterInteractive"
+            data-policy="https://noqt.club/cerez-politikasi"
+            data-meta-pixel={process.env.NEXT_PUBLIC_META_PIXEL_ID || ""}
+          />
         </body>
       </html>
     </ClerkProvider>

@@ -20,6 +20,7 @@ const footerLinks = {
     { label: "Hakkımızda", href: "/hakkimizda" },
     { label: "İletişim", href: "/iletisim" },
     { label: "Gizlilik Politikası", href: "/gizlilik" },
+    { label: "Çerez Politikası", href: "https://noqt.club/cerez-politikasi" },
     { label: "Kullanım Koşulları", href: "/kosullar" },
   ],
   "Topluluğa Katıl": [
