@@ -240,6 +240,15 @@ export default function DjForm({ dj }: { dj?: Dj }) {
     }
   };
 
+  const makeCoverPhoto = (idx: number) =>
+    setPhotos((prev) => {
+      if (idx <= 0 || idx >= prev.length) return prev;
+      const next = [...prev];
+      const [item] = next.splice(idx, 1);
+      next.unshift(item);
+      return next;
+    });
+
   const removePhoto = (url: string) => {
     setPhotos((p) => p.filter((ph) => ph.url !== url));
     setFocalPoints((prev) => {
@@ -470,12 +479,22 @@ export default function DjForm({ dj }: { dj?: Dj }) {
                     <span className="text-xs font-medium text-muted-foreground">
                       {i === 0 ? "⭐ Kapak" : `Fotoğraf ${i + 1}`}
                     </span>
-                    <button
-                      type="button" onClick={() => removePhoto(ph.url)}
-                      className="text-xs text-red-500 hover:text-red-700 transition-colors"
-                    >
-                      Kaldır
-                    </button>
+                    <div className="flex items-center gap-3">
+                      {i !== 0 && (
+                        <button
+                          type="button" onClick={() => makeCoverPhoto(i)}
+                          className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          Kapak yap
+                        </button>
+                      )}
+                      <button
+                        type="button" onClick={() => removePhoto(ph.url)}
+                        className="text-xs text-red-500 hover:text-red-700 transition-colors"
+                      >
+                        Kaldır
+                      </button>
+                    </div>
                   </div>
 
                   <div className="flex gap-4">
