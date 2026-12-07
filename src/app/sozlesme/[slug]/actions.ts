@@ -46,10 +46,17 @@ export async function sendContractOtp(slug: string, email: string) {
     return;
   }
 
+  // Onaylanacak sözleşmenin PDF'i kod e-postasına eklenir — müşteri, onay için
+  // yazdığı adreste belgenin kopyasını da almış olur.
+  const pdf = await downloadContractPdf(contract.file_path);
+  if (!pdf) throw new Error("Sözleşme dosyasına ulaşılamadı. Lütfen bizimle iletişime geçin.");
+
   await sendCustomContractOtpEmail({
     email: cleanEmail,
     code: generateOfferOtp(contractOtpKey(slug), cleanEmail),
     title: contract.title,
+    pdf,
+    fileName: contractFileName(contract),
   });
 }
 
@@ -120,7 +127,7 @@ export async function approveContract(data: {
   try {
     await sendCustomContractApprovedEmails({
       title: contract.title,
-      clientEmail: contract.client_email,
+      clientEmail: email, // onay için yazılan ve kodla doğrulanan adres
       approvedName: name,
       approvedCompany: company,
       approvedEmail: email,

@@ -1224,7 +1224,13 @@ export async function sendCustomContractLinkEmail(data: {
   if (error) throw new Error(`E-posta gönderilemedi: ${error.message}`);
 }
 
-export async function sendCustomContractOtpEmail(data: { email: string; code: string; title: string }) {
+export async function sendCustomContractOtpEmail(data: {
+  email: string;
+  code: string;
+  title: string;
+  pdf?: Buffer | null;
+  fileName?: string;
+}) {
   const resend = getResend();
   if (!resend) throw new Error("E-posta servisi yapılandırılmamış.");
 
@@ -1232,6 +1238,7 @@ export async function sendCustomContractOtpEmail(data: { email: string; code: st
     from: FROM_EMAIL,
     to: data.email,
     subject: `Sözleşme onay kodunuz: ${data.code} · NOQT`,
+    attachments: data.pdf ? [{ filename: data.fileName || "sozlesme.pdf", content: data.pdf }] : undefined,
     html: `
       <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px;color:#1a1a1a;">
         <p style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#999;margin-bottom:4px;">NOQT Experience</p>
@@ -1241,6 +1248,7 @@ export async function sendCustomContractOtpEmail(data: { email: string; code: st
           Kod 10 dakika geçerlidir.
         </p>
         <p style="font-size:32px;font-weight:700;letter-spacing:8px;text-align:center;background:#f4f4f4;border-radius:12px;padding:20px;margin:24px 0;">${data.code}</p>
+        ${data.pdf ? `<p style="font-size:14px;color:#444;line-height:1.6;">Onayınıza sunulan sözleşmenin PDF kopyası bu e-postanın ekindedir.</p>` : ""}
         <p style="font-size:12px;color:#999;">Bu işlemi siz başlatmadıysanız bu e-postayı yok sayabilirsiniz.</p>
       </div>`,
   });

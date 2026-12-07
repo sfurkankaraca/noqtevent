@@ -154,7 +154,8 @@ export default function ContractApproval({ slug, title, defaultName, status, exp
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
             Adres sözleşmeye tanımlıysa <strong>{email.trim()}</strong> adresine 6 haneli bir kod gönderildi
-            (gelen kutunuzu ve spam klasörünü kontrol edin). Kod 10 dakika geçerlidir.
+            ve sözleşmenin PDF kopyası gönderildi (gelen kutunuzu ve spam klasörünü kontrol edin). Kod 10
+            dakika geçerlidir.
           </p>
           <input
             className={`${inputCls} max-w-[12rem] tracking-[0.4em] text-center font-semibold`}
