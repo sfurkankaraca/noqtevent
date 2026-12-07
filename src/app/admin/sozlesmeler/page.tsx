@@ -7,7 +7,7 @@ import ContractRowActions from "./ContractRowActions";
 export const metadata = { title: "Sözleşmeler · Admin" };
 
 const STATUS: Record<CustomContract["status"], { label: string; cls: string }> = {
-  draft: { label: "Taslak", cls: "bg-secondary text-muted-foreground" },
+  draft: { label: "Link hazır", cls: "bg-secondary text-muted-foreground" },
   sent: { label: "Gönderildi", cls: "bg-amber-50 text-amber-700" },
   approved: { label: "Onaylandı", cls: "bg-green-50 text-green-700" },
   cancelled: { label: "İptal", cls: "bg-red-50 text-red-600" },
@@ -66,7 +66,7 @@ export default async function CustomContractsAdminPage() {
                       {expired && <span className="text-[11px] px-2 py-0.5 rounded-full bg-red-50 text-red-600">Süresi doldu</span>}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {c.client_name} · {c.client_email}
+                      {c.client_name} · {c.client_email ?? "e-posta yok — müşteri onayda yazacak"}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Oluşturuldu {fmt(c.created_at)} · Gönderildi {fmt(c.sent_at)} · Görüldü {fmt(c.viewed_at)}
@@ -88,6 +88,7 @@ export default async function CustomContractsAdminPage() {
                     url={contractUrl(c.slug)}
                     pdfUrl={`/api/sozlesme/${c.slug}/pdf`}
                     status={c.status}
+                    hasEmail={Boolean(c.client_email)}
                   />
                 </li>
               );

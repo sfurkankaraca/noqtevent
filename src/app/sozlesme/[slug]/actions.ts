@@ -19,10 +19,13 @@ async function getRequestMeta() {
   return { ip, userAgent: hdrs.get("user-agent") ?? null };
 }
 
-// Kayıtlı müşteri e-postasıyla birebir eşleşme (küçük harf + trim) — fail-closed
+// Sözleşmeye admin bir müşteri e-postası tanımladıysa yalnız o adres kabul edilir.
+// Tanımlanmadıysa (link WhatsApp vb. ile iletildiyse) müşterinin yazdığı adres
+// kabul edilir; sahipliği o adrese giden tek kullanımlık kodla kanıtlanır.
 function emailMatches(stored: string | null | undefined, entered: string): boolean {
   const s = stored?.trim().toLowerCase();
-  return Boolean(s) && s === entered.trim().toLowerCase();
+  if (!s) return true;
+  return s === entered.trim().toLowerCase();
 }
 
 export async function sendContractOtp(slug: string, email: string) {
