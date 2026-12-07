@@ -1170,3 +1170,160 @@ export async function sendMemoryUploadNotification(data: {
   });
   if (error) console.error("[email] sendMemoryUploadNotification failed:", error);
 }
+
+// ─── Özel sözleşme (hazır PDF) gönderimi ve e-posta doğrulamalı onay ───────
+
+function escHtml(s: string | null | undefined): string {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+export async function sendCustomContractLinkEmail(data: {
+  clientName: string;
+  clientEmail: string;
+  title: string;
+  url: string;
+  expiresAt: string | null;
+}) {
+  const resend = getResend();
+  if (!resend) throw new Error("E-posta servisi yapılandırılmamış (RESEND_API_KEY).");
+
+  const firstName = data.clientName.trim().split(/\s+/)[0] || data.clientName;
+  const expiryLine = data.expiresAt
+    ? `<p style="font-size:13px;color:#666;">Onay bağlantısı <strong>${new Date(data.expiresAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</strong> tarihine kadar geçerlidir.</p>`
+    : "";
+
+  const { error } = await resend.emails.send({
+    from: FROM_EMAIL,
+    to: data.clientEmail,
+    replyTo: ADMIN_EMAIL,
+    subject: `Sözleşme onayınıza sunuldu — ${data.title} · NOQT`,
+    html: `
+      <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px;color:#1a1a1a;">
+        <p style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#999;margin-bottom:4px;">NOQT Experience</p>
+        <h1 style="font-size:22px;font-weight:700;margin-bottom:16px;">Merhaba ${escHtml(firstName)},</h1>
+        <p style="font-size:15px;color:#444;line-height:1.6;">
+          <strong>${escHtml(data.title)}</strong> sözleşmesi onayınıza sunulmuştur. Aşağıdaki bağlantıdan
+          sözleşmenin tamamını okuyabilir, PDF olarak indirebilir ve bu e-posta adresine gönderilecek
+          doğrulama kodu ile elektronik olarak onaylayabilirsiniz.
+        </p>
+        <p style="margin:28px 0;">
+          <a href="${data.url}" style="background:#1a1a1a;color:#fff;padding:12px 24px;border-radius:100px;text-decoration:none;font-size:14px;">
+            Sözleşmeyi İncele ve Onayla →
+          </a>
+        </p>
+        ${expiryLine}
+        <p style="font-size:13px;color:#666;line-height:1.6;">
+          Bağlantı size özeldir; lütfen başkalarıyla paylaşmayın. Sorularınız veya değişiklik talepleriniz
+          için bu e-postayı yanıtlayabilirsiniz.
+        </p>
+        <p style="margin-top:32px;font-size:12px;color:#999;">NOQT · noqt.events</p>
+      </div>`,
+  });
+  if (error) throw new Error(`E-posta gönderilemedi: ${error.message}`);
+}
+
+export async function sendCustomContractOtpEmail(data: {
+  email: string;
+  code: string;
+  title: string;
+  pdf?: Buffer | null;
+  fileName?: string;
+}) {
+  const resend = getResend();
+  if (!resend) throw new Error("E-posta servisi yapılandırılmamış.");
+
+  const { error } = await resend.emails.send({
+    from: FROM_EMAIL,
+    to: data.email,
+    subject: `Sözleşme onay kodunuz: ${data.code} · NOQT`,
+    attachments: data.pdf ? [{ filename: data.fileName || "sozlesme.pdf", content: data.pdf }] : undefined,
+    html: `
+      <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px;color:#1a1a1a;">
+        <p style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#999;margin-bottom:4px;">NOQT Experience</p>
+        <h1 style="font-size:22px;font-weight:700;margin-bottom:16px;">E-posta doğrulama kodunuz</h1>
+        <p style="font-size:15px;color:#444;line-height:1.6;">
+          <strong>${escHtml(data.title)}</strong> sözleşmesini onaylamak için aşağıdaki kodu girin.
+          Kod 10 dakika geçerlidir.
+        </p>
+        <p style="font-size:32px;font-weight:700;letter-spacing:8px;text-align:center;background:#f4f4f4;border-radius:12px;padding:20px;margin:24px 0;">${data.code}</p>
+        ${data.pdf ? `<p style="font-size:14px;color:#444;line-height:1.6;">Onayınıza sunulan sözleşmenin PDF kopyası bu e-postanın ekindedir.</p>` : ""}
+        <p style="font-size:12px;color:#999;">Bu işlemi siz başlatmadıysanız bu e-postayı yok sayabilirsiniz.</p>
+      </div>`,
+  });
+  if (error) throw new Error(`Kod gönderilemedi: ${error.message}`);
+}
+
+export async function sendCustomContractApprovedEmails(data: {
+  title: string;
+  clientEmail: string;
+  approvedName: string;
+  approvedCompany: string | null;
+  approvedEmail: string;
+  approvedAt: string;
+  ip: string | null;
+  userAgent: string | null;
+  fileHash: string;
+  url: string;
+  pdf: Buffer;
+  fileName: string;
+}) {
+  const resend = getResend();
+  if (!resend) return;
+
+  const when = new Date(data.approvedAt).toLocaleString("tr-TR", {
+    timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+
+  const evidence = `
+    <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;">
+      <tr><td style="padding:6px 0;color:#666;width:170px;vertical-align:top;">Sözleşme</td><td style="padding:6px 0;font-weight:600;">${escHtml(data.title)}</td></tr>
+      <tr><td style="padding:6px 0;color:#666;vertical-align:top;">Onaylayan</td><td style="padding:6px 0;font-weight:600;">${escHtml(data.approvedName)}${data.approvedCompany ? ` — ${escHtml(data.approvedCompany)}` : ""}</td></tr>
+      <tr><td style="padding:6px 0;color:#666;vertical-align:top;">Doğrulanan e-posta</td><td style="padding:6px 0;">${escHtml(data.approvedEmail)} (e-posta kodu ile)</td></tr>
+      <tr><td style="padding:6px 0;color:#666;vertical-align:top;">Onay zamanı</td><td style="padding:6px 0;">${when} (TSİ)</td></tr>
+      <tr><td style="padding:6px 0;color:#666;vertical-align:top;">IP adresi</td><td style="padding:6px 0;">${escHtml(data.ip ?? "—")}</td></tr>
+      <tr><td style="padding:6px 0;color:#666;vertical-align:top;">Belge özeti (SHA-256)</td><td style="padding:6px 0;font-family:monospace;font-size:11px;word-break:break-all;">${data.fileHash}</td></tr>
+    </table>`;
+
+  const attachments = [{ filename: data.fileName, content: data.pdf }];
+
+  // Müşteriye — onaylanan PDF ekte
+  await resend.emails.send({
+    from: FROM_EMAIL,
+    to: data.clientEmail,
+    replyTo: ADMIN_EMAIL,
+    subject: `Sözleşme onaylandı — ${data.title} · NOQT`,
+    attachments,
+    html: `
+      <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px;color:#1a1a1a;">
+        <p style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#999;margin-bottom:4px;">NOQT Experience</p>
+        <h1 style="font-size:22px;font-weight:700;margin-bottom:16px;">Onayınız alındı, teşekkürler.</h1>
+        <p style="font-size:15px;color:#444;line-height:1.6;">
+          Onayladığınız sözleşmenin bir kopyası bu e-postanın ekindedir. Onay kaydının ayrıntıları:
+        </p>
+        ${evidence}
+        <p style="font-size:13px;color:#666;line-height:1.6;">
+          Ekteki PDF'in SHA-256 özeti yukarıdaki değerle aynıdır; belgenin onaylanan sürümle birebir
+          aynı olduğunu bu değerle doğrulayabilirsiniz.
+        </p>
+        <p style="margin-top:32px;font-size:12px;color:#999;">NOQT · noqt.events · ${ADMIN_EMAIL}</p>
+      </div>`,
+  }).then((r) => { if (r.error) console.error("[custom-contract] müşteri e-postası:", r.error); });
+
+  // Admin'e — onay kaydı + PDF
+  await resend.emails.send({
+    from: FROM_EMAIL,
+    to: ADMIN_EMAIL,
+    subject: `✅ Sözleşme onaylandı: ${data.title} — ${data.approvedName}`,
+    attachments,
+    html: `
+      <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px;color:#1a1a1a;">
+        <h1 style="font-size:20px;font-weight:700;margin-bottom:12px;">Sözleşme e-posta doğrulamasıyla onaylandı</h1>
+        ${evidence}
+        <p style="font-size:12px;color:#666;">Tarayıcı: ${escHtml(data.userAgent ?? "—")}</p>
+        <p style="margin-top:20px;"><a href="${data.url}" style="color:#1a1a1a;">Sözleşme sayfası →</a></p>
+      </div>`,
+  }).then((r) => { if (r.error) console.error("[custom-contract] admin e-postası:", r.error); });
+}
