@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/adminAuth";
 import { createServiceClient } from "@/lib/supabase";
 import { sendCustomContractLinkEmail } from "@/lib/email";
 import { getOfferPreset } from "@/lib/contractOfferPresets";
-import { isKnownTemplate, presetSupportsFill } from "@/lib/contractFill";
+import { addAnnexToPdf, isKnownTemplate, presetSupportsFill } from "@/lib/contractFill";
 import {
   CONTRACT_BUCKET, MAX_CONTRACT_BYTES, contractUrl, isPdf, makeContractSlug, sha256Hex,
   type CustomContract,
@@ -42,8 +42,19 @@ export async function createCustomContract(formData: FormData): Promise<CreateCo
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "PDF dosyası seçin." };
   if (file.size > MAX_CONTRACT_BYTES) return { ok: false, error: "PDF en fazla 15 MB olabilir." };
 
-  const buf = Buffer.from(await file.arrayBuffer());
-  if (!isPdf(buf)) return { ok: false, error: "Dosya geçerli bir PDF değil." };
+  const uploaded = Buffer.from(await file.arrayBuffer());
+  if (!isPdf(uploaded)) return { ok: false, error: "Dosya geçerli bir PDF değil." };
+
+  // Bilgi formu yoksa Ek-1 (elektronik onay) şimdi eklenir; bilgi formu varsa
+  // şablon olduğu gibi saklanır, Ek-1 doldurma sırasında eklenir.
+  let buf: Buffer = uploaded;
+  if (!askInfo && preset && presetSupportsFill(preset.key)) {
+    try {
+      buf = await addAnnexToPdf(preset.key, uploaded, title);
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : "Ek-1 eklenemedi." };
+    }
+  }
 
   let expiresAt: string | null = null;
   if (expiresRaw) {
@@ -105,7 +116,7 @@ export async function createCustomContract(formData: FormData): Promise<CreateCo
 
   revalidatePath("/admin/sozlesmeler");
   const warning =
-    askInfo && preset && !isKnownTemplate(preset.key, sha256Hex(buf))
+    askInfo && preset && !isKnownTemplate(preset.key, sha256Hex(uploaded))
       ? "Yüklenen PDF, alan konumlarının ölçüldüğü PDF'ten farklı. Listedeki \"Doldurma önizlemesi\" ile alanların doğru yere yazıldığını kontrol et."
       : undefined;
   return { ok: true, url: contractUrl(slug), emailed, warning };

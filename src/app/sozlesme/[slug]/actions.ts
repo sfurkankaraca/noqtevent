@@ -75,7 +75,7 @@ export async function submitClientInfo(slug: string, raw: ClientInfo) {
 
   let filled: Buffer;
   try {
-    filled = await fillContractPdf(contract.preset_key, template, info);
+    filled = await fillContractPdf(contract.preset_key, template, info, contract.title);
   } catch (err) {
     if (err instanceof FillError) throw new Error(err.message);
     console.error("[contract-info] doldurma hatası:", err);

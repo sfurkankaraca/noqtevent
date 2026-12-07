@@ -22,7 +22,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!template) return NextResponse.json({ error: "Şablon PDF'e ulaşılamadı." }, { status: 500 });
 
   try {
-    const pdf = await fillContractPdf(c.preset_key, template, SAMPLE_CLIENT_INFO);
+    const pdf = await fillContractPdf(c.preset_key, template, SAMPLE_CLIENT_INFO, c.title);
     return new NextResponse(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",
