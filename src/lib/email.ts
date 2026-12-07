@@ -1327,3 +1327,35 @@ export async function sendCustomContractApprovedEmails(data: {
       </div>`,
   }).then((r) => { if (r.error) console.error("[custom-contract] admin e-postası:", r.error); });
 }
+
+// Müşteri sözleşme bilgi formunu doldurdu → admin'e doldurulmuş PDF ile bildirim
+export async function sendContractInfoReceivedNotification(data: {
+  title: string;
+  info: { unvan: string; vergiDairesi: string; vergiNo: string; mersis: string; yetkili: string; telefon: string; email: string; kep: string };
+  url: string;
+  pdf: Buffer;
+  fileName: string;
+}) {
+  const resend = getResend();
+  if (!resend) return;
+  const i = data.info;
+  const row = (k: string, v: string) =>
+    `<tr><td style="padding:5px 0;color:#666;width:150px;">${k}</td><td style="padding:5px 0;font-weight:600;">${escHtml(v || "—")}</td></tr>`;
+  const { error } = await resend.emails.send({
+    from: FROM_EMAIL,
+    to: ADMIN_EMAIL,
+    subject: `📝 Sözleşme bilgileri geldi: ${data.title}`,
+    attachments: [{ filename: data.fileName, content: data.pdf }],
+    html: `
+      <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px;color:#1a1a1a;">
+        <h1 style="font-size:20px;font-weight:700;margin-bottom:12px;">Müşteri sözleşme bilgilerini gönderdi</h1>
+        <p style="font-size:14px;color:#444;">${escHtml(data.title)} — bilgilerle doldurulmuş sözleşme ektedir. Müşteri şimdi onay adımında.</p>
+        <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;">
+          ${row("Unvan", i.unvan)}${row("Vergi Dairesi / No", `${i.vergiDairesi} / ${i.vergiNo}`)}${row("MERSİS", i.mersis)}
+          ${row("Yetkili", i.yetkili)}${row("Telefon", i.telefon)}${row("E-posta", i.email)}${row("KEP", i.kep)}
+        </table>
+        <p><a href="${data.url}" style="color:#1a1a1a;">Sözleşme sayfası →</a></p>
+      </div>`,
+  });
+  if (error) console.error("[email] sendContractInfoReceivedNotification:", error);
+}

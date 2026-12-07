@@ -59,6 +59,12 @@ const nextConfig: NextConfig = {
     // önbellek süreleri" uyarısını giderir.
     minimumCacheTTL: 60 * 60 * 24 * 365,
   },
+  // Sözleşme doldurma (src/lib/contractFill.ts) fontu fs ile okur — trace'e dahil et
+  outputFileTracingIncludes: {
+    "/sozlesme/*": ["src/lib/fonts/**/*"],
+    "/admin/sozlesmeler": ["src/lib/fonts/**/*"],
+    "/api/admin/sozlesmeler/*/onizleme": ["src/lib/fonts/**/*"],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "50mb",
