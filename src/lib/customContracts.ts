@@ -13,7 +13,7 @@ export type CustomContract = {
   slug: string;
   title: string;
   client_name: string;
-  client_email: string;
+  client_email: string | null;
   file_path: string;
   file_name: string | null;
   file_hash: string;

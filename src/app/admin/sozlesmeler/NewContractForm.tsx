@@ -27,7 +27,7 @@ export default function NewContractForm({ presets }: { presets: Preset[] }) {
     setResult(null);
     setCopied(false);
     const fd = new FormData(e.currentTarget);
-    const sendNow = fd.get("send_now") === "on";
+    const sendNow = fd.get("send_now") === "on" && String(fd.get("client_email") ?? "").trim() !== "";
     startTransition(async () => {
       const res = await createCustomContract(fd);
       if (!res.ok) { setError(res.error); return; }
@@ -69,8 +69,8 @@ export default function NewContractForm({ presets }: { presets: Preset[] }) {
           <input name="client_name" required value={clientName} onChange={(e) => setClientName(e.target.value)} className={inputCls} placeholder="Dedeli Cave Hotel" />
         </label>
         <label className="space-y-1">
-          <span className="text-xs text-muted-foreground">Müşteri e-postası * (kod bu adrese gider)</span>
-          <input name="client_email" type="email" required className={inputCls} placeholder="yetkili@ornek.com" />
+          <span className="text-xs text-muted-foreground">Müşteri e-postası (opsiyonel)</span>
+          <input name="client_email" type="email" className={inputCls} placeholder="yetkili@ornek.com" />
         </label>
         <label className="space-y-1">
           <span className="text-xs text-muted-foreground">Sözleşme PDF&apos;i * (en fazla 15 MB)</span>
@@ -84,8 +84,12 @@ export default function NewContractForm({ presets }: { presets: Preset[] }) {
 
       <label className="flex items-center gap-2 text-sm text-foreground">
         <input name="send_now" type="checkbox" defaultChecked className="h-4 w-4" />
-        Oluşturunca linki müşteriye e-postayla hemen gönder
+        E-posta girildiyse linki müşteriye e-postayla hemen gönder
       </label>
+      <p className="text-xs text-muted-foreground -mt-2">
+        E-postayı boş bırakırsan linki kopyalayıp WhatsApp vb. ile gönderirsin; müşteri onay sırasında kendi
+        e-postasını yazar, kod ve sözleşme PDF&apos;i o adrese gider. E-posta girersen yalnız o adresle onay verilebilir.
+      </p>
 
       <button
         type="submit"

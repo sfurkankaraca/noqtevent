@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react";
 import { cancelCustomContract, sendCustomContractEmail } from "./actions";
 
-type Props = { id: string; url: string; pdfUrl: string; status: string };
+type Props = { id: string; url: string; pdfUrl: string; status: string; hasEmail: boolean };
 
-export default function ContractRowActions({ id, url, pdfUrl, status }: Props) {
+export default function ContractRowActions({ id, url, pdfUrl, status, hasEmail }: Props) {
   const [isPending, startTransition] = useTransition();
   const [msg, setMsg] = useState<string | null>(null);
   const open = status === "draft" || status === "sent";
@@ -27,14 +27,16 @@ export default function ContractRowActions({ id, url, pdfUrl, status }: Props) {
       <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className={btn}>PDF</a>
       {open && (
         <>
-          <button
-            type="button"
-            className={btn}
-            disabled={isPending}
-            onClick={() => run(() => sendCustomContractEmail(id), "E-posta gönderildi")}
-          >
-            {status === "sent" ? "Tekrar gönder" : "E-postayla gönder"}
-          </button>
+          {hasEmail && (
+            <button
+              type="button"
+              className={btn}
+              disabled={isPending}
+              onClick={() => run(() => sendCustomContractEmail(id), "E-posta gönderildi")}
+            >
+              {status === "sent" ? "Tekrar gönder" : "E-postayla gönder"}
+            </button>
+          )}
           <button
             type="button"
             className={`${btn} text-red-600`}

@@ -30,7 +30,8 @@ export async function createCustomContract(formData: FormData): Promise<CreateCo
 
   if (!title) return { ok: false, error: "Sözleşme başlığı zorunlu." };
   if (!clientName) return { ok: false, error: "Müşteri adı zorunlu." };
-  if (!EMAIL_RE.test(clientEmail)) return { ok: false, error: "Geçerli bir müşteri e-postası girin." };
+  // E-posta opsiyonel: boşsa müşteri onay sırasında kendi adresini yazar ve kodla doğrular
+  if (clientEmail && !EMAIL_RE.test(clientEmail)) return { ok: false, error: "Müşteri e-postası geçersiz." };
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "PDF dosyası seçin." };
   if (file.size > MAX_CONTRACT_BYTES) return { ok: false, error: "PDF en fazla 15 MB olabilir." };
 
@@ -66,7 +67,7 @@ export async function createCustomContract(formData: FormData): Promise<CreateCo
     slug,
     title,
     client_name: clientName,
-    client_email: clientEmail,
+    client_email: clientEmail || null,
     file_path: filePath,
     file_name: file.name || null,
     file_hash: sha256Hex(buf),
@@ -82,7 +83,7 @@ export async function createCustomContract(formData: FormData): Promise<CreateCo
   }
 
   let emailed = false;
-  if (sendNow) {
+  if (sendNow && clientEmail) {
     try {
       await sendLink(id);
       emailed = true;
@@ -102,6 +103,7 @@ async function sendLink(id: string) {
   if (!c) throw new Error("Sözleşme bulunamadı.");
   if (c.status === "approved") throw new Error("Sözleşme zaten onaylandı.");
   if (c.status === "cancelled") throw new Error("İptal edilmiş sözleşme gönderilemez.");
+  if (!c.client_email) throw new Error("Bu sözleşmede müşteri e-postası yok — linki kopyalayıp gönderin.");
 
   await sendCustomContractLinkEmail({
     clientName: c.client_name,

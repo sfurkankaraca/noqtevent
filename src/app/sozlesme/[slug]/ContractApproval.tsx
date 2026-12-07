@@ -101,7 +101,7 @@ export default function ContractApproval({ slug, title, defaultName, status, exp
       <div>
         <h2 className="text-lg font-semibold text-foreground">Elektronik onay</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Onay, sözleşmenin size iletildiği e-posta adresine gönderilen tek kullanımlık kodla doğrulanır.
+          Onay, yazacağınız e-posta adresine gönderilen tek kullanımlık kodla doğrulanır; sözleşmenin PDF kopyası da aynı adrese gönderilir.
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export default function ContractApproval({ slug, title, defaultName, status, exp
           <input className={inputCls} value={company} onChange={(e) => setCompany(e.target.value)} disabled={otpSent} autoComplete="organization" />
         </label>
         <label className="space-y-1 sm:col-span-2">
-          <span className="text-xs text-muted-foreground">Sözleşmenin gönderildiği e-posta adresi *</span>
+          <span className="text-xs text-muted-foreground">E-posta adresiniz * (onay kodu ve sözleşme PDF'i bu adrese gönderilir)</span>
           <input
             className={inputCls}
             type="email"
@@ -153,7 +153,7 @@ export default function ContractApproval({ slug, title, defaultName, status, exp
       ) : (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Adres sözleşmeye tanımlıysa <strong>{email.trim()}</strong> adresine 6 haneli bir kod gönderildi
+            <strong>{email.trim()}</strong> adresine 6 haneli bir kod gönderildi
             ve sözleşmenin PDF kopyası gönderildi (gelen kutunuzu ve spam klasörünü kontrol edin). Kod 10
             dakika geçerlidir.
           </p>
