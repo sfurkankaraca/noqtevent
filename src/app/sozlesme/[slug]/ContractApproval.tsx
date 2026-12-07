@@ -7,15 +7,19 @@ type Props = {
   slug: string;
   title: string;
   defaultName: string;
+  defaultCompany?: string;
+  lockedEmail?: string | null; // bilgi formundaki (sözleşmeye yazılan) e-posta — değiştirilemez
   status: "draft" | "sent" | "approved" | "cancelled";
   expired: boolean;
   approval: { name: string; company: string | null; email: string; at: string; hash: string } | null;
 };
 
-export default function ContractApproval({ slug, title, defaultName, status, expired, approval }: Props) {
+export default function ContractApproval({
+  slug, title, defaultName, defaultCompany = "", lockedEmail = null, status, expired, approval,
+}: Props) {
   const [name, setName] = useState(defaultName);
-  const [company, setCompany] = useState("");
-  const [email, setEmail] = useState("");
+  const [company, setCompany] = useState(defaultCompany);
+  const [email, setEmail] = useState(lockedEmail ?? "");
   const [consent, setConsent] = useState(false);
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -99,7 +103,7 @@ export default function ContractApproval({ slug, title, defaultName, status, exp
   return (
     <section className="bg-white rounded-2xl border border-border p-6 space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Elektronik onay</h2>
+        <h2 className="text-lg font-semibold text-foreground">{lockedEmail ? "2. Elektronik onay" : "Elektronik onay"}</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Onay, yazacağınız e-posta adresine gönderilen tek kullanımlık kodla doğrulanır; sözleşmenin PDF kopyası da aynı adrese gönderilir.
         </p>
@@ -115,14 +119,20 @@ export default function ContractApproval({ slug, title, defaultName, status, exp
           <input className={inputCls} value={company} onChange={(e) => setCompany(e.target.value)} disabled={otpSent} autoComplete="organization" />
         </label>
         <label className="space-y-1 sm:col-span-2">
-          <span className="text-xs text-muted-foreground">E-posta adresiniz * (onay kodu ve sözleşme PDF'i bu adrese gönderilir)</span>
+          <span className="text-xs text-muted-foreground">E-posta adresiniz * (onay kodu ve sözleşme PDF&apos;i bu adrese gönderilir)</span>
           <input
             className={inputCls}
             type="email"
             value={email}
             onChange={(e) => { setEmail(e.target.value); if (otpSent) { setOtpSent(false); setOtp(""); } }}
             autoComplete="email"
+            readOnly={Boolean(lockedEmail)}
           />
+          {lockedEmail && (
+            <span className="block text-xs text-muted-foreground">
+              Sözleşmeye yazılan e-posta. Değiştirmek için yukarıdan &quot;Bilgileri düzelt&quot;i kullanın.
+            </span>
+          )}
         </label>
       </div>
 

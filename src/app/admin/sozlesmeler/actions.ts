@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/adminAuth";
 import { createServiceClient } from "@/lib/supabase";
 import { sendCustomContractLinkEmail } from "@/lib/email";
 import { getOfferPreset } from "@/lib/contractOfferPresets";
+import { isKnownTemplate, presetSupportsFill } from "@/lib/contractFill";
 import {
   CONTRACT_BUCKET, MAX_CONTRACT_BYTES, contractUrl, isPdf, makeContractSlug, sha256Hex,
   type CustomContract,
@@ -12,7 +13,9 @@ import {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type CreateContractResult = { ok: true; url: string; emailed: boolean } | { ok: false; error: string };
+export type CreateContractResult =
+  | { ok: true; url: string; emailed: boolean; warning?: string }
+  | { ok: false; error: string };
 
 // PDF'i yükler, kaydı oluşturur; istenirse müşteriye link e-postasını hemen gönderir.
 export async function createCustomContract(formData: FormData): Promise<CreateContractResult> {
@@ -27,6 +30,10 @@ export async function createCustomContract(formData: FormData): Promise<CreateCo
   const presetKey = String(formData.get("offer_preset") ?? "");
   const preset = presetKey ? getOfferPreset(presetKey) : null;
   if (presetKey && !preset) return { ok: false, error: "Geçersiz teklif özeti seçimi." };
+  const askInfo = formData.get("ask_info") === "on";
+  if (askInfo && !presetSupportsFill(presetKey)) {
+    return { ok: false, error: "Seçilen şablon, boş alanları otomatik doldurmayı desteklemiyor." };
+  }
 
   if (!title) return { ok: false, error: "Sözleşme başlığı zorunlu." };
   if (!clientName) return { ok: false, error: "Müşteri adı zorunlu." };
@@ -73,11 +80,15 @@ export async function createCustomContract(formData: FormData): Promise<CreateCo
     file_hash: sha256Hex(buf),
     expires_at: expiresAt,
     offer: preset?.offer ?? null,
+    preset_key: preset?.key ?? null,
+    needs_client_info: askInfo,
+    template_file_path: askInfo ? filePath : null,
+    template_file_hash: askInfo ? sha256Hex(buf) : null,
   });
   if (insertError) {
     await supabase.storage.from(CONTRACT_BUCKET).remove([filePath]);
     const hint = insertError.message.includes("custom_contracts")
-      ? " — migration çalıştırıldı mı? (supabase/migrations/20261207120000_create_custom_contracts.sql)"
+      ? " — migration'lar çalıştırıldı mı? (supabase/migrations/2026120712*, 20261207150000, 20261207180000)"
       : "";
     return { ok: false, error: `Kayıt oluşturulamadı: ${insertError.message}${hint}` };
   }
@@ -93,7 +104,11 @@ export async function createCustomContract(formData: FormData): Promise<CreateCo
   }
 
   revalidatePath("/admin/sozlesmeler");
-  return { ok: true, url: contractUrl(slug), emailed };
+  const warning =
+    askInfo && preset && !isKnownTemplate(preset.key, sha256Hex(buf))
+      ? "Yüklenen PDF, alan konumlarının ölçüldüğü PDF'ten farklı. Listedeki \"Doldurma önizlemesi\" ile alanların doğru yere yazıldığını kontrol et."
+      : undefined;
+  return { ok: true, url: contractUrl(slug), emailed, warning };
 }
 
 async function sendLink(id: string) {

@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase";
-import { getContractBySlug, isContractExpired } from "@/lib/customContracts";
+import { awaitingClientInfo, getContractBySlug, isContractExpired } from "@/lib/customContracts";
 import ContractApproval from "./ContractApproval";
 import OfferSummary from "./OfferSummary";
+import ClientInfoForm from "./ClientInfoForm";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,6 +30,11 @@ export default async function ContractPage({ params }: Props) {
   }
 
   const pdfUrl = `/api/sozlesme/${slug}/pdf`;
+  // Bilgiler gelince PDF değişir — tarayıcı eski hâli göstermesin
+  const viewUrl = `${pdfUrl}?v=${contract.file_hash.slice(0, 12)}`;
+  const expired = isContractExpired(contract);
+  const awaiting = awaitingClientInfo(contract);
+  const showInfoForm = Boolean(contract.needs_client_info) && contract.status !== "approved" && !expired;
 
   return (
     <main className="min-h-screen bg-secondary/30 px-4 py-10 sm:py-16">
@@ -45,12 +51,18 @@ export default async function ContractPage({ params }: Props) {
 
         {contract.offer && <OfferSummary offer={contract.offer} />}
 
+        {showInfoForm && (
+          <ClientInfoForm slug={slug} initial={contract.client_info} defaultPhone="+90 531 522 10 50" />
+        )}
+
         <section className="bg-white rounded-2xl border border-border overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-border">
-            <p className="text-sm font-medium text-foreground">Sözleşme metni (PDF)</p>
+            <p className="text-sm font-medium text-foreground">
+              {awaiting ? "Sözleşme metni (PDF) — boş alanlar bilgilerinizle doldurulacak" : "Sözleşme metni (PDF)"}
+            </p>
             <div className="flex gap-2">
               <a
-                href={pdfUrl}
+                href={viewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs px-4 py-2 rounded-full border border-border hover:bg-secondary transition-colors"
@@ -58,7 +70,7 @@ export default async function ContractPage({ params }: Props) {
                 Yeni sekmede aç
               </a>
               <a
-                href={`${pdfUrl}?indir=1`}
+                href={`${viewUrl}&indir=1`}
                 className="text-xs px-4 py-2 rounded-full bg-foreground text-background hover:opacity-90 transition-opacity"
               >
                 PDF indir
@@ -66,18 +78,20 @@ export default async function ContractPage({ params }: Props) {
             </div>
           </div>
           {/* Mobil tarayıcılar gömülü PDF'i çoğu zaman tek sayfa gösterir — üstteki butonlar asıl yol */}
-          <iframe src={pdfUrl} title={contract.title} className="hidden sm:block w-full h-[75vh] bg-secondary/20" />
+          <iframe key={viewUrl} src={viewUrl} title={contract.title} className="hidden sm:block w-full h-[75vh] bg-secondary/20" />
           <p className="sm:hidden px-5 py-4 text-sm text-muted-foreground">
             Sözleşmeyi okumak için yukarıdaki <strong>Yeni sekmede aç</strong> butonuna dokunun.
           </p>
         </section>
 
-        <ContractApproval
+        {!awaiting && <ContractApproval
           slug={slug}
           title={contract.title}
-          defaultName={contract.client_name}
+          defaultName={contract.client_info?.yetkili ?? contract.client_name}
+          defaultCompany={contract.client_info?.unvan ?? ""}
+          lockedEmail={contract.client_info ? contract.client_email : null}
           status={contract.status}
-          expired={isContractExpired(contract)}
+          expired={expired}
           approval={
             contract.status === "approved"
               ? {
@@ -89,7 +103,7 @@ export default async function ContractPage({ params }: Props) {
                 }
               : null
           }
-        />
+        />}
       </div>
     </main>
   );

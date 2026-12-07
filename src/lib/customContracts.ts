@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { createServiceClient } from "@/lib/supabase";
+import type { ClientInfo } from "@/lib/contractFill";
 
 // Dışarıdan hazırlanmış (ör. avukat) sözleşme PDF'lerini müşteriye link ile
 // gönderip e-posta kodu ile onaylatma akışının ortak yardımcıları.
@@ -29,6 +30,12 @@ export type CustomContract = {
   approved_user_agent: string | null;
   approved_file_hash: string | null;
   offer: ContractOffer | null;
+  preset_key: string | null;
+  needs_client_info: boolean | null;
+  client_info: ClientInfo | null;
+  client_info_at: string | null;
+  template_file_path: string | null;
+  template_file_hash: string | null;
 };
 
 // Linkte PDF'in üstünde gösterilen teklif özeti. Bilgilendirme amaçlıdır;
@@ -79,6 +86,11 @@ export function contractOtpKey(slug: string): string {
   // Teklif OTP'leriyle aynı HMAC'i kullanır; ad alanı ayrı tutulur ki bir
   // teklif kodu sözleşme için (ya da tersi) geçerli olmasın.
   return `sozlesme:${slug}`;
+}
+
+// Müşteri bilgisi bekleniyor mu (bilgi formu henüz doldurulmadı)
+export function awaitingClientInfo(c: Pick<CustomContract, "needs_client_info" | "client_info_at">): boolean {
+  return Boolean(c.needs_client_info && !c.client_info_at);
 }
 
 export function isContractExpired(c: Pick<CustomContract, "expires_at" | "status">): boolean {

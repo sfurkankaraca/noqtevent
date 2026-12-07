@@ -5,11 +5,14 @@ import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase";
 import { rateLimit } from "@/lib/rateLimit";
 import { generateOfferOtp, verifyOfferOtp } from "@/lib/offerOtp";
-import { sendCustomContractApprovedEmails, sendCustomContractOtpEmail } from "@/lib/email";
 import {
-  contractFileName, contractOtpKey, contractUrl, downloadContractPdf,
+  sendContractInfoReceivedNotification, sendCustomContractApprovedEmails, sendCustomContractOtpEmail,
+} from "@/lib/email";
+import {
+  CONTRACT_BUCKET, awaitingClientInfo, contractFileName, contractOtpKey, contractUrl, downloadContractPdf,
   getContractBySlug, isContractExpired, sha256Hex,
 } from "@/lib/customContracts";
+import { FillError, fillContractPdf, type ClientInfo } from "@/lib/contractFill";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -28,6 +31,94 @@ function emailMatches(stored: string | null | undefined, entered: string): boole
   return s === entered.trim().toLowerCase();
 }
 
+// Müşteri, sözleşmedeki boş alanların bilgilerini gönderir → şablon PDF bu
+// bilgilerle doldurulur, yeni PDF onaya sunulan belge olur. Onaydan önce
+// tekrar gönderilebilir (düzeltme); her seferinde şablondan yeniden üretilir.
+export async function submitClientInfo(slug: string, raw: ClientInfo) {
+  const { ip } = await getRequestMeta();
+  if (!rateLimit(ip, "contract-info", { max: 10, windowMs: 10 * 60_000 }).ok) {
+    throw new Error("Çok fazla istek. Lütfen birkaç dakika bekleyin.");
+  }
+
+  const clean = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+  const info: ClientInfo = {
+    unvan: clean(raw.unvan, 160),
+    vergiDairesi: clean(raw.vergiDairesi, 60),
+    vergiNo: clean(raw.vergiNo, 20).replace(/\s/g, ""),
+    mersis: clean(raw.mersis, 20).replace(/\s/g, ""),
+    yetkili: clean(raw.yetkili, 80),
+    telefon: clean(raw.telefon, 30),
+    email: clean(raw.email, 120).toLowerCase(),
+    kep: clean(raw.kep, 120).toLowerCase(),
+  };
+  if (info.unvan.length < 3) throw new Error("Şirket unvanını yazın.");
+  if (info.vergiDairesi.length < 2) throw new Error("Vergi dairesini yazın.");
+  if (!/^\d{10,11}$/.test(info.vergiNo)) throw new Error("Vergi numarası 10 haneli (şahıs işletmesinde 11 haneli TCKN) olmalı.");
+  if (info.mersis && !/^\d{16}$/.test(info.mersis)) throw new Error("MERSİS numarası 16 haneli olmalı (yoksa boş bırakın).");
+  if (info.yetkili.length < 3) throw new Error("Yetkili kişinin adını soyadını yazın.");
+  if (!/^[+\d][\d\s()-]{8,}$/.test(info.telefon)) throw new Error("Geçerli bir telefon numarası yazın.");
+  if (!EMAIL_RE.test(info.email)) throw new Error("Geçerli bir e-posta adresi yazın.");
+  if (info.kep && !EMAIL_RE.test(info.kep)) throw new Error("KEP adresi geçersiz (yoksa boş bırakın).");
+
+  const contract = await getContractBySlug(slug);
+  if (!contract || contract.status === "cancelled") throw new Error("Sözleşme bulunamadı.");
+  if (contract.status === "approved") throw new Error("Bu sözleşme zaten onaylandı.");
+  if (isContractExpired(contract)) throw new Error("Bu bağlantının süresi doldu.");
+  if (!contract.needs_client_info || !contract.preset_key || !contract.template_file_path) {
+    throw new Error("Bu sözleşme için bilgi formu kullanılmıyor.");
+  }
+
+  const template = await downloadContractPdf(contract.template_file_path);
+  if (!template || sha256Hex(template) !== contract.template_file_hash) {
+    throw new Error("Sözleşme şablonu doğrulanamadı. Lütfen bizimle iletişime geçin.");
+  }
+
+  let filled: Buffer;
+  try {
+    filled = await fillContractPdf(contract.preset_key, template, info);
+  } catch (err) {
+    if (err instanceof FillError) throw new Error(err.message);
+    console.error("[contract-info] doldurma hatası:", err);
+    throw new Error("Sözleşme oluşturulamadı. Lütfen tekrar deneyin.");
+  }
+
+  const supabase = createServiceClient();
+  const filePath = `custom/${contract.id}-doldurulmus-${Date.now()}.pdf`;
+  const { error: uploadError } = await supabase.storage
+    .from(CONTRACT_BUCKET)
+    .upload(filePath, filled, { contentType: "application/pdf", upsert: false });
+  if (uploadError) throw new Error("Sözleşme kaydedilemedi. Lütfen tekrar deneyin.");
+
+  // Onay bu e-postayla yapılacak: sözleşmeye yazılan adres = kodun gideceği adres
+  const { data: updated, error } = await supabase
+    .from("custom_contracts")
+    .update({
+      file_path: filePath,
+      file_hash: sha256Hex(filled),
+      client_info: info,
+      client_info_at: new Date().toISOString(),
+      client_email: info.email,
+    })
+    .eq("id", contract.id)
+    .in("status", ["draft", "sent"])
+    .select("id");
+  if (error || !updated?.length) {
+    await supabase.storage.from(CONTRACT_BUCKET).remove([filePath]);
+    throw new Error("Bilgiler kaydedilemedi. Lütfen tekrar deneyin.");
+  }
+
+  await sendContractInfoReceivedNotification({
+    title: contract.title,
+    info,
+    url: contractUrl(contract.slug),
+    pdf: filled,
+    fileName: contractFileName(contract),
+  }).catch((err) => console.error("[contract-info] admin bildirimi:", err));
+
+  revalidatePath(`/sozlesme/${slug}`);
+  revalidatePath("/admin/sozlesmeler");
+}
+
 export async function sendContractOtp(slug: string, email: string) {
   const { ip } = await getRequestMeta();
   if (!rateLimit(ip, "contract-otp", { max: 5, windowMs: 10 * 60_000 }).ok) {
@@ -41,6 +132,7 @@ export async function sendContractOtp(slug: string, email: string) {
   if (!contract || contract.status === "cancelled") throw new Error("Sözleşme bulunamadı.");
   if (contract.status === "approved") throw new Error("Bu sözleşme zaten onaylandı.");
   if (isContractExpired(contract)) throw new Error("Bu onay bağlantısının süresi doldu.");
+  if (awaitingClientInfo(contract)) throw new Error("Önce sözleşme bilgilerini gönderin.");
 
   // Kod yalnızca sözleşmeye tanımlı adrese gider. Uyuşmazlıkta e-posta
   // GÖNDERİLMEZ ama yanıt aynı kalır — adres numaralandırılamasın.
@@ -88,6 +180,7 @@ export async function approveContract(data: {
   if (!contract || contract.status === "cancelled") throw new Error("Sözleşme bulunamadı.");
   if (contract.status === "approved") throw new Error("Bu sözleşme zaten onaylandı.");
   if (isContractExpired(contract)) throw new Error("Bu onay bağlantısının süresi doldu.");
+  if (awaitingClientInfo(contract)) throw new Error("Önce sözleşme bilgilerini gönderin.");
 
   if (!emailMatches(contract.client_email, email)) {
     throw new Error("Bu e-posta adresi bu sözleşmeye tanımlı değil. Bağlantıyı aldığınız adresi kullanın.");

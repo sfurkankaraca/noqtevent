@@ -2,6 +2,7 @@ import { createServiceClient } from "@/lib/supabase";
 import { contractUrl, isContractExpired, type CustomContract } from "@/lib/customContracts";
 import NewContractForm from "./NewContractForm";
 import { OFFER_PRESETS } from "@/lib/contractOfferPresets";
+import { presetSupportsFill } from "@/lib/contractFill";
 import ContractRowActions from "./ContractRowActions";
 
 export const metadata = { title: "Sözleşmeler · Admin" };
@@ -48,7 +49,9 @@ export default async function CustomContractsAdminPage() {
       )}
 
       <NewContractForm
-        presets={OFFER_PRESETS.map((p) => ({ key: p.key, label: p.label, title: p.title, clientName: p.clientName }))}
+        presets={OFFER_PRESETS.map((p) => ({
+          key: p.key, label: p.label, title: p.title, clientName: p.clientName, canFill: presetSupportsFill(p.key),
+        }))}
       />
 
       {contracts.length > 0 && (
@@ -72,6 +75,34 @@ export default async function CustomContractsAdminPage() {
                       Oluşturuldu {fmt(c.created_at)} · Gönderildi {fmt(c.sent_at)} · Görüldü {fmt(c.viewed_at)}
                       {c.expires_at ? ` · Son onay ${fmt(c.expires_at)}` : ""}
                     </p>
+                    {c.needs_client_info && (
+                      <div className="mt-2 rounded-xl bg-secondary/50 border border-border px-3 py-2 text-xs text-foreground space-y-0.5">
+                        {c.client_info ? (
+                          <>
+                            <p className="font-medium">Müşteri bilgileri geldi — {fmt(c.client_info_at)}</p>
+                            <p>{c.client_info.unvan}</p>
+                            <p>
+                              VD/No: {c.client_info.vergiDairesi} / {c.client_info.vergiNo}
+                              {c.client_info.mersis ? ` · MERSİS: ${c.client_info.mersis}` : ""}
+                            </p>
+                            <p>
+                              Yetkili: {c.client_info.yetkili} · {c.client_info.telefon} · {c.client_info.email}
+                              {c.client_info.kep ? ` · KEP: ${c.client_info.kep}` : ""}
+                            </p>
+                          </>
+                        ) : (
+                          <p>Müşteri bilgileri bekleniyor — müşteri linkte formu doldurunca sözleşme otomatik dolacak.</p>
+                        )}
+                        <a
+                          href={`/api/admin/sozlesmeler/${c.id}/onizleme`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block mt-1 underline text-muted-foreground"
+                        >
+                          Doldurma önizlemesi (örnek bilgilerle)
+                        </a>
+                      </div>
+                    )}
                     {c.status === "approved" && (
                       <div className="mt-2 rounded-xl bg-green-50 border border-green-200 px-3 py-2 text-xs text-green-900 space-y-0.5">
                         <p>

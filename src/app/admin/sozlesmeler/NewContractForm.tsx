@@ -3,18 +3,21 @@
 import { useRef, useState, useTransition } from "react";
 import { createCustomContract } from "./actions";
 
-type Preset = { key: string; label: string; title: string; clientName: string };
+type Preset = { key: string; label: string; title: string; clientName: string; canFill: boolean };
 
 export default function NewContractForm({ presets }: { presets: Preset[] }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ url: string; emailed: boolean; sendNow: boolean } | null>(null);
+  const [result, setResult] = useState<{ url: string; emailed: boolean; sendNow: boolean; warning?: string } | null>(null);
+  const [presetKey, setPresetKey] = useState("");
+  const canFill = presets.find((p) => p.key === presetKey)?.canFill ?? false;
   const [copied, setCopied] = useState(false);
   const [title, setTitle] = useState("");
   const [clientName, setClientName] = useState("");
 
   const handlePreset = (key: string) => {
+    setPresetKey(key);
     const p = presets.find((x) => x.key === key);
     if (!p) return;
     if (!title.trim()) setTitle(p.title);
@@ -31,7 +34,8 @@ export default function NewContractForm({ presets }: { presets: Preset[] }) {
     startTransition(async () => {
       const res = await createCustomContract(fd);
       if (!res.ok) { setError(res.error); return; }
-      setResult({ url: res.url, emailed: res.emailed, sendNow });
+      setResult({ url: res.url, emailed: res.emailed, sendNow, warning: res.warning });
+      setPresetKey("");
       formRef.current?.reset();
       setTitle("");
       setClientName("");
@@ -82,6 +86,17 @@ export default function NewContractForm({ presets }: { presets: Preset[] }) {
         </label>
       </div>
 
+      {canFill && (
+        <label className="flex items-start gap-2 text-sm text-foreground rounded-xl bg-secondary/50 p-3">
+          <input name="ask_info" type="checkbox" defaultChecked className="h-4 w-4 mt-0.5" />
+          <span>
+            <strong>Boş alanları müşteriden iste.</strong> Müşteri linkte önce unvan, vergi dairesi/no, MERSİS,
+            yetkili, telefon, e-posta ve KEP bilgilerini girer; sözleşme bu bilgilerle otomatik doldurulur ve
+            müşteri doldurulmuş hâlini onaylar. (PDF&apos;in boş hâlini yükle.)
+          </span>
+        </label>
+      )}
+
       <label className="flex items-center gap-2 text-sm text-foreground">
         <input name="send_now" type="checkbox" defaultChecked className="h-4 w-4" />
         E-posta girildiyse linki müşteriye e-postayla hemen gönder
@@ -110,6 +125,7 @@ export default function NewContractForm({ presets }: { presets: Preset[] }) {
                 : "Ancak e-posta gönderilemedi — linki aşağıdan kopyalayıp WhatsApp/e-posta ile iletebilirsin."
               : "Linki kopyalayıp müşteriye iletebilirsin."}
           </p>
+          {result.warning && <p className="text-amber-700">⚠ {result.warning}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <code className="text-xs bg-white border border-border rounded-lg px-3 py-1.5 break-all">{result.url}</code>
             <button
