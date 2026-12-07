@@ -58,7 +58,7 @@ export default async function ContractPage({ params }: Props) {
         <section className="bg-white rounded-2xl border border-border overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-border">
             <p className="text-sm font-medium text-foreground">
-              {awaiting ? "Sözleşme metni (PDF) — boş alanlar bilgilerinizle doldurulacak" : "Sözleşme metni (PDF)"}
+              {awaiting ? "Sözleşme metni (PDF) — boş alanlar bilgilerinizle doldurulacak, sona Ek-1 (elektronik onay) eklenecek" : "Sözleşme metni (PDF)"}
             </p>
             <div className="flex gap-2">
               <a

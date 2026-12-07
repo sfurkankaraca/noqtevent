@@ -153,24 +153,99 @@ export function presetSupportsFill(presetKey: string | null | undefined): boolea
   return Boolean(presetKey && FILLERS[presetKey]);
 }
 
-let fontCache: Uint8Array | null = null;
-async function loadFont(): Promise<Uint8Array> {
-  if (!fontCache) {
-    fontCache = new Uint8Array(await readFile(path.join(process.cwd(), "src/lib/fonts/LiberationSans-Regular.ttf")));
+const fontCache = new Map<string, Uint8Array>();
+async function loadFont(file: string): Promise<Uint8Array> {
+  let f = fontCache.get(file);
+  if (!f) {
+    f = new Uint8Array(await readFile(path.join(process.cwd(), "src/lib/fonts", file)));
+    fontCache.set(file, f);
   }
-  return fontCache;
+  return f;
 }
 
-export async function fillContractPdf(presetKey: string, template: Buffer, info: ClientInfo): Promise<Buffer> {
-  const filler = FILLERS[presetKey];
-  if (!filler) throw new FillError("Bu sözleşme şablonu otomatik doldurmayı desteklemiyor.");
+// ─── Ek-1: Elektronik onay hükmü ────────────────────────────────────────────
+// Avukatın hazırladığı metne dokunmadan, sözleşmenin sonuna ayrılmaz parça
+// olarak eklenen sayfa. Müşteri onayı bu sayfayı da kapsar (aynı PDF/özet).
+// Metin hukuki gözden geçirme içindir — değişirse burada güncellenir.
+export const ANNEX_PARAGRAPHS: string[] = [
+  "1. Bu ek, Sözleşmenin ayrılmaz parçasıdır ve Sözleşme ile birlikte aynı belge içinde onaylanır.",
+  "2. Taraflar, Sözleşmenin noqt.events internet sitesi üzerinden, MÜŞTERİ yetkilisinin bildirdiği e-posta adresine gönderilen tek kullanımlık doğrulama kodu ile elektronik ortamda onaylanmasının, Sözleşmenin ıslak imzalı nüshası ile aynı şekilde bağlayıcı olduğunu kabul eder. ORGANİZATÖR, Sözleşmeyi bu yolla onaya sunmakla Sözleşme hükümlerini kabul etmiş sayılır.",
+  "3. Sözleşmede imzaya veya imza tarihine bağlanan sonuçlar bakımından (Madde 10.2.1 ve Madde 21 dahil) elektronik onayın verildiği tarih imza tarihi sayılır; Sözleşme bu tarihte yürürlüğe girer.",
+  "4. Elektronik onaya ilişkin kayıtlar (onaylayanın adı, doğrulanan e-posta adresi, onay tarihi ve saati, IP adresi ve onaylanan belgenin SHA-256 özeti) Madde 20.4 kapsamında delil niteliğindedir. Onaylanan belgenin bir kopyası onay anında MÜŞTERİ yetkilisinin e-posta adresine gönderilir.",
+  "5. Taraflardan birinin talebi hâlinde Sözleşme ayrıca ıslak imza veya güvenli elektronik imza ile de imzalanabilir; bu durum elektronik onayın geçerliliğini etkilemez.",
+];
 
+function drawSpaced(page: PDFPage, text: string, x: number, y: number, size: number, font: PDFFont, color: RGB, spacing: number) {
+  let cx = x;
+  for (const ch of text) {
+    page.drawText(ch, { x: cx, y, size, font, color });
+    cx += font.widthOfTextAtSize(ch, size) + spacing;
+  }
+  return cx;
+}
+
+function appendElectronicApprovalAnnex(doc: PDFDocument, font: PDFFont, bold: PDFFont, contractTitle: string) {
+  const ref = doc.getPage(0);
+  const page = doc.addPage([ref.getWidth(), ref.getHeight()]);
+  const H = page.getHeight();
+  const L = 56.7;
+  const R = page.getWidth() - 56.7;
+  const GRAY = rgb(0x8a / 255, 0x8a / 255, 0x8a / 255);
+
+  // Üst bilgi — organizatör adına (avukat antetini taklit etmez)
+  drawSpaced(page, "ORGANİZATÖR", R - 70, H - 72, 6.5, font, GRAY, 1.6);
+  page.drawText("noqt.events", { x: R - bold.widthOfTextAtSize("noqt.events", 11), y: H - 86, size: 11, font: bold, color: DARK });
+  page.drawLine({ start: { x: L, y: H - 100 }, end: { x: R, y: H - 100 }, thickness: 0.5, color: rgb(0.85, 0.85, 0.85) });
+
+  let y = H - 140;
+  drawSpaced(page, "ORGANİZASYON HİZMET SÖZLEŞMESİ", L, y, 8, font, GRAY, 2.2);
+  y -= 30;
+  page.drawText("Ek-1 — Elektronik Onay", { x: L, y, size: 20, font: bold, color: DARK });
+  y -= 18;
+  for (const line of wrap(font, contractTitle, 9.5, R - L)) {
+    page.drawText(line, { x: L, y, size: 9.5, font, color: GRAY });
+    y -= 13;
+  }
+  y -= 14;
+
+  for (const para of ANNEX_PARAGRAPHS) {
+    for (const line of wrap(font, para, 11, R - L)) {
+      page.drawText(line, { x: L, y, size: 11, font, color: BODY });
+      y -= 15.6;
+    }
+    y -= 8;
+  }
+
+  page.drawLine({ start: { x: L, y: 70 }, end: { x: R, y: 70 }, thickness: 0.5, color: rgb(0.85, 0.85, 0.85) });
+  page.drawText("Bu ek, Sözleşmenin ayrılmaz parçasıdır.", { x: L, y: 56, size: 7.5, font, color: GRAY });
+  const tag = "Ek-1";
+  page.drawText(tag, { x: R - font.widthOfTextAtSize(tag, 7.5), y: 56, size: 7.5, font, color: GRAY });
+}
+
+async function prepareDoc(presetKey: string, template: Buffer) {
+  const filler = FILLERS[presetKey];
+  if (!filler) throw new FillError("Bu sözleşme şablonu otomatik işlemeyi desteklemiyor.");
   const doc = await PDFDocument.load(template);
   if (doc.getPageCount() !== filler.pageCount) {
     throw new FillError("Sözleşme şablonu beklenen düzende değil. Lütfen bizimle iletişime geçin.");
   }
   doc.registerFontkit(fontkit);
-  const font = await doc.embedFont(await loadFont(), { subset: true });
+  const font = await doc.embedFont(await loadFont("LiberationSans-Regular.ttf"), { subset: true });
+  const bold = await doc.embedFont(await loadFont("LiberationSans-Bold.ttf"), { subset: true });
+  return { doc, font, bold, filler };
+}
+
+// Şablonu müşteri bilgileriyle doldurur ve Ek-1'i ekler
+export async function fillContractPdf(presetKey: string, template: Buffer, info: ClientInfo, contractTitle: string): Promise<Buffer> {
+  const { doc, font, bold, filler } = await prepareDoc(presetKey, template);
   filler.fill({ doc, font, pages: doc.getPages() }, info);
+  appendElectronicApprovalAnnex(doc, font, bold, contractTitle);
+  return Buffer.from(await doc.save());
+}
+
+// Bilgi formu kullanılmayan sözleşmeler için: şablona yalnız Ek-1'i ekler
+export async function addAnnexToPdf(presetKey: string, template: Buffer, contractTitle: string): Promise<Buffer> {
+  const { doc, font, bold } = await prepareDoc(presetKey, template);
+  appendElectronicApprovalAnnex(doc, font, bold, contractTitle);
   return Buffer.from(await doc.save());
 }
