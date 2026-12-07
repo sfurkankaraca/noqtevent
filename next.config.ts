@@ -162,7 +162,7 @@ const nextConfig: NextConfig = {
         // Bulgu 5: aşağıdaki noindex listesindeki yollar bu kuralın dışında bırakıldı.
         // "memory-drive" gibi tanıtım sayfaları indekslenmeye devam eder — bu yüzden
         // slug'lı yollar "memory/" biçiminde (sondaki eğik çizgiyle) dışlanır.
-        source: "/((?!admin|sign-in|panel|onay|memory/|davetiye/|teslimat/|teklif/|degerlendirme/|api/|t/|s/|p/).*)",
+        source: "/((?!admin|sign-in|panel|onay|memory/|davetiye/|teslimat/|teklif/|sozlesme/|degerlendirme/|api/|t/|s/|p/).*)",
         headers: [
           { key: "X-Robots-Tag", value: "index, follow" },
         ],
@@ -172,7 +172,7 @@ const nextConfig: NextConfig = {
         // düğün galerileri, davetiyeler, teslimat raporları, teklifler, kısa linkler.
         // Yol parçası olarak eşleşir: /memory/<slug> noindex olur, /memory-drive tanıtım
         // sayfası etkilenmez.
-        source: "/(admin|sign-in|panel|onay|memory|davetiye|teslimat|teklif|degerlendirme|t|s|p)/:path*",
+        source: "/(admin|sign-in|panel|onay|memory|davetiye|teslimat|teklif|sozlesme|degerlendirme|t|s|p)/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],

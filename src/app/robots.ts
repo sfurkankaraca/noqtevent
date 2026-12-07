@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
           "/davetiye/",
           "/teslimat/",
           "/teklif/",
+          "/sozlesme/",
           "/degerlendirme/",
           "/t/",
           "/s/",
