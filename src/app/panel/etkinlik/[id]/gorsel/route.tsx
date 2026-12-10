@@ -60,7 +60,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const entryLabel = event.entry_policy ? ENTRY_POLICY_SHORT_LABEL[event.entry_policy] : null;
   const kindLabel = EVENT_KIND_LABEL[event.event_kind].toLocaleUpperCase("tr-TR");
   const artistName = artist?.display_name ?? null;
-  const photoUrl = options.showPhoto ? (artist?.photo_url ?? null) : null;
+  const photoUrl = options.showPhoto ? (event.cover_url ?? artist?.photo_url ?? null) : null;
   const handle = options.showHandle ? normalizeHandle(venue?.instagram_handle ?? null) : null;
 
   // Uzun başlıklarda taşmayı önlemek için kabaca karakter sayısına göre küçült.

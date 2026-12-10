@@ -73,6 +73,9 @@ export default function MediaManager({
   coverFieldName = "photoUrl",
   galleryFieldName = "photoUrls",
   videoFieldName = "videoUrls",
+  showVideos = true,
+  coverHelp,
+  galleryHelp,
 }: {
   entityId: string;
   kind: "venue" | "artist";
@@ -86,6 +89,11 @@ export default function MediaManager({
   coverFieldName?: string;
   galleryFieldName?: string;
   videoFieldName?: string;
+  /// false: video bölümlerini (YouTube/Vimeo linki + native yükleme) gizler —
+  /// etkinlik formu gibi yalnız fotoğraf isteyen yerler için.
+  showVideos?: boolean;
+  coverHelp?: string;
+  galleryHelp?: string;
 }) {
   const [cover, setCover] = useState(initialCoverUrl);
   const [coverUploading, setCoverUploading] = useState(false);
@@ -232,8 +240,8 @@ export default function MediaManager({
           <div>
             <p className="text-sm font-medium">Kapak fotoğrafı</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Listelerde ve profil kartında görünen ana fotoğraf. Galeriden bir fotoğrafı da &quot;Kapak yap&quot; ile
-              seçebilirsiniz.
+              {coverHelp ??
+                "Listelerde ve profil kartında görünen ana fotoğraf. Galeriden bir fotoğrafı da \"Kapak yap\" ile seçebilirsiniz."}
             </p>
           </div>
           <input type="hidden" name={coverFieldName} value={cover} readOnly />
@@ -283,9 +291,10 @@ export default function MediaManager({
         <div>
           <p className="text-sm font-medium">Fotoğraflar</p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {kind === "venue"
-              ? "İlk fotoğraf kapak olarak kullanılır. Sıralamayı ok tuşlarıyla değiştirin."
-              : "Profil galerisinde gösterilir (kapak ayrı)."}{" "}
+            {galleryHelp ??
+              (kind === "venue"
+                ? "İlk fotoğraf kapak olarak kullanılır. Sıralamayı ok tuşlarıyla değiştirin."
+                : "Profil galerisinde gösterilir (kapak ayrı).")}{" "}
             JPEG/PNG/WEBP, en fazla 8 MB.
           </p>
         </div>
@@ -405,6 +414,7 @@ export default function MediaManager({
         )}
       </div>
 
+      {showVideos && (<>
       {/* Videolar */}
       <div className="space-y-3 rounded-lg border border-border p-3">
         <div>
@@ -515,6 +525,7 @@ export default function MediaManager({
           />
         </label>
       </div>
+      </>)}
     </div>
   );
 }
