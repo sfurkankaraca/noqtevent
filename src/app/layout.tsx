@@ -166,6 +166,8 @@ export default function RootLayout({
             strategy="afterInteractive"
             data-policy="https://noqt.club/cerez-politikasi"
             data-meta-pixel={process.env.NEXT_PUBLIC_META_PIXEL_ID || ""}
+            data-accent="#F5F1EA"
+            data-on-accent="#14171F"
           />
         </body>
       </html>
