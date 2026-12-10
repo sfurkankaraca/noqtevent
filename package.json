@@ -53,5 +53,15 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vercel": "^54.18.7"
+  },
+  "overrides": {
+    "@sentry/bundler-plugins": {
+      "glob": "14.0.9"
+    },
+    "readdir-glob": "4.0.0",
+    "postman-request": {
+      "uuid": "11.1.1",
+      "qs": "6.17.2"
+    }
   }
 }
