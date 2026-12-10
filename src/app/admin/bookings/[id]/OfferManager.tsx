@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { generateOfferLink, sendOfferEmail, updateOfferOptions } from "../actions";
 import { calcCashPrice, calcPrepayPrice } from "@/lib/bookingTerms";
+import { randomSuffix } from "@/lib/randomSuffix";
 import { OFFER_MUSIC_CONCEPTS, calcDiscount } from "@/lib/offerMusicConcepts";
 
 const CONCEPT_CATEGORIES: { value: string; label: string }[] = [
@@ -91,7 +92,7 @@ export default function OfferManager({
 
   const handleSave = () => {
     setError(null);
-    const finalSlug = slug || toSlug(clientName + "-" + bookingId.slice(0, 6));
+    const finalSlug = slug || toSlug(clientName + "-" + randomSuffix());
     setSlug(finalSlug);
     startTransition(async () => {
       try {

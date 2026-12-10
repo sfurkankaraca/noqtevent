@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/adminAuth";
 import { createServiceClient } from "@/lib/supabase";
+import { randomSuffix } from "@/lib/randomSuffix";
 import { EVENT_TYPES } from "@/components/planner/PlannerStore";
 import {
   LEAD_SOURCES,
@@ -290,7 +291,8 @@ export async function attachOfferToLead(
 
   if (!bookingId) {
     const clientName = lead.customer_name?.trim() || "İsimsiz Müşteri";
-    const offerSlug = `${toSlug(clientName)}-${leadId.slice(0, 6)}`;
+    // Bulgu 11: tahmin edilemeyen son ek. Eski teklif bağlantıları değişmez.
+    const offerSlug = `${toSlug(clientName)}-${randomSuffix()}`;
     const { data: booking, error: bookingError } = await supabase
       .from("bookings")
       .insert({

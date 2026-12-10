@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Image from "next/image";
 import { saveDelivery, sendDelivery } from "../actions";
+import { randomSuffix } from "@/lib/randomSuffix";
 
 async function uploadFile(file: File, folder: string): Promise<string> {
   const fd = new FormData();
@@ -127,7 +128,9 @@ export default function DeliveryManager({
     const readyVideos = videos.filter((v) => v.url && !v.uploading && !v.error).map((v) => v.url);
     startTransition(async () => {
       try {
-        await saveDelivery(bookingId, { slug: slug || toSlug(clientName + "-" + bookingId.slice(0, 6)), photos: readyPhotos, videos: readyVideos, notes });
+        const finalSlug = slug || toSlug(clientName + "-" + randomSuffix());
+        if (!slug) setSlug(finalSlug);
+        await saveDelivery(bookingId, { slug: finalSlug, photos: readyPhotos, videos: readyVideos, notes });
         setSaved(true);
         setTimeout(() => setSaved(false), 2500);
       } catch (e) {
@@ -169,7 +172,7 @@ export default function DeliveryManager({
           <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="musteri-adi"
             className={`${inputCls} pl-[74px] font-mono`} />
         </div>
-        <button type="button" onClick={() => setSlug(toSlug(clientName + "-" + bookingId.slice(0, 6)))}
+        <button type="button" onClick={() => setSlug(toSlug(clientName + "-" + randomSuffix()))}
           className="text-xs px-3 py-2 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors flex-shrink-0">
           Üret
         </button>
