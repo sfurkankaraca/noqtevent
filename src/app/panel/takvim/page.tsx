@@ -129,6 +129,19 @@ export default async function TakvimPage({
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
+                {ev.ticket_url && (
+                  <p className="text-xs">
+                    Bilet:{" "}
+                    <a href={ev.ticket_url} target="_blank" rel="noopener noreferrer" className="break-all underline">
+                      {ev.ticket_url}
+                    </a>
+                  </p>
+                )}
+                {(ev.cover_url || ev.photo_urls.length > 0) && (
+                  <p className="text-xs text-muted-foreground">
+                    {ev.cover_url ? "Kapak görseli var" : "Kapak görseli yok"} · {ev.photo_urls.length} galeri görseli
+                  </p>
+                )}
                 {ev.status === "pending_counterparty" && (
                   <p className="text-xs text-muted-foreground">
                     Karşı tarafın onayı bekleniyor — yalnız sizin profilinizde görünüyor.

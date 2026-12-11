@@ -58,6 +58,14 @@ export default async function AdminEventsPage({
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
+                {ev.ticket_url && (
+                  <p className="text-xs">
+                    Bilet:{" "}
+                    <a href={ev.ticket_url} target="_blank" rel="noopener noreferrer" className="break-all underline">
+                      {ev.ticket_url}
+                    </a>
+                  </p>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   <form action={confirmEventAdminAction}>
                     <input type="hidden" name="eventId" value={ev.id} />

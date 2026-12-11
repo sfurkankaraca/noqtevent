@@ -52,3 +52,40 @@ export function parsePhotoUrlList(raw: FormDataEntryValue | null): string[] {
     .map((u) => u.trim())
     .filter(Boolean);
 }
+
+// Etkinlik bilet linki / kapak / galeri URL'leri — yalnız http(s). `javascript:`,
+// `data:` gibi şemalar href/src olarak kullanıcıya servis edilebileceği için
+// server action'da reddedilir (migration'daki CHECK kısıtı da aynı kuralı
+// veritabanında uygular). İstemci doğrulaması yalnız UX'tir.
+export const MAX_EVENT_URL_LENGTH = 500;
+export const MAX_EVENT_PHOTOS = 12;
+
+export function isHttpUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return (u.protocol === "https:" || u.protocol === "http:") && u.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+// Tek bir URL alanı: boşsa null; doluysa geçerli http(s) olmalı, değilse hata
+// fırlatır (kullanıcı yanlış yazdığı linkin sessizce düşmesini istemez).
+export function parseOptionalHttpUrl(raw: FormDataEntryValue | null, label: string): string | null {
+  const value = String(raw ?? "").trim();
+  if (!value) return null;
+  if (value.length > MAX_EVENT_URL_LENGTH || !isHttpUrl(value)) {
+    throw new Error(`${label} geçerli bir http(s) adresi olmalı.`);
+  }
+  return value;
+}
+
+// Satır satır görsel URL listesi (MediaManager hidden input'u): geçersizleri
+// ve tekrarları atar, sırayı korur.
+export function parseHttpUrlList(raw: FormDataEntryValue | null, max = MAX_EVENT_PHOTOS): string[] {
+  const lines = String(raw ?? "")
+    .split("\n")
+    .map((u) => u.trim())
+    .filter((u) => u && u.length <= MAX_EVENT_URL_LENGTH && isHttpUrl(u));
+  return Array.from(new Set(lines)).slice(0, max);
+}

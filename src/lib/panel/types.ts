@@ -143,6 +143,10 @@ export interface SupplyEventRow {
   counterparty_entity_id: string | null;
   confirmed_at: string | null;
   rejected_reason: string | null;
+  // 20261210120000_add_supply_event_ticket_and_media.sql
+  ticket_url: string | null;
+  cover_url: string | null;
+  photo_urls: string[];
   created_at: string;
   updated_at: string;
 }

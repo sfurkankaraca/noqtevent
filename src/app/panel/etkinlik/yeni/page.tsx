@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getPanelUser } from "@/lib/panel/supabaseServer";
 import { getMyEntities, searchArtists, searchVenues } from "@/lib/panel/queries";
 import { createSupplyEventAction } from "@/lib/panel/actions/events";
+import MediaManager from "@/components/panel/MediaManager";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -96,6 +97,7 @@ export default async function EtkinlikYeniPage({
               <select id="city" name="city" defaultValue="Kayseri" className={selectClass}>
                 <option value="Kayseri">Kayseri</option>
                 <option value="İstanbul">İstanbul</option>
+                <option value="Nevşehir">Nevşehir (Ürgüp, Göreme…)</option>
               </select>
             </div>
             <div className="space-y-1.5">
@@ -141,6 +143,42 @@ export default async function EtkinlikYeniPage({
             <Label htmlFor="description">Açıklama (opsiyonel)</Label>
             <Textarea id="description" name="description" rows={3} />
           </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="ticketUrl">Bilet linki (opsiyonel)</Label>
+            <Input
+              id="ticketUrl"
+              name="ticketUrl"
+              type="url"
+              inputMode="url"
+              maxLength={500}
+              placeholder="https://www.bubilet.com.tr/…"
+            />
+            <p className="text-xs text-muted-foreground">
+              Etkinlik sayfasında &quot;Bilet al&quot; bağlantısı olarak gösterilir. Yalnız http(s) adresi.
+            </p>
+          </div>
+        </div>
+
+        <div className={fieldsetClass}>
+          <p className="text-sm font-medium">Görseller (opsiyonel)</p>
+          <p className="text-xs text-muted-foreground">
+            Kapak etkinliğin ana afişidir; galeriye sanatçı başına afişler gibi ek görseller ekleyebilirsiniz.
+            Yükleme için bu profilde sahip veya yönetici olmanız gerekir.
+          </p>
+          {/* kind="artist": kapak ve galeri AYRI alanlar (mekan modunda kapak galerinin ilk
+              fotoğrafı olurdu); videolar etkinlikte yok. Alan adları action'daki coverUrl/photoUrls. */}
+          <MediaManager
+            entityId={asEntityId}
+            kind="artist"
+            initialGalleryUrls={[]}
+            initialVideoUrls={[]}
+            coverFieldName="coverUrl"
+            galleryFieldName="photoUrls"
+            showVideos={false}
+            coverHelp="Etkinliğin ana afişi — listelerde ve paylaşım görselinde arka plan olarak kullanılır."
+            galleryHelp="Etkinlik sayfasında gösterilir. Sıralamayı ok tuşlarıyla değiştirin."
+          />
         </div>
 
         {creatorSide === "venue" && (

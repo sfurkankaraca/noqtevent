@@ -6,6 +6,7 @@ import { getPanelUser } from "@/lib/panel/supabaseServer";
 import { isEntityMember, getEntityKind } from "@/lib/panel/queries";
 import { uniqueSlug } from "@/lib/panel/slug";
 import { generateApprovalToken } from "@/lib/panel/tokens";
+import { parseHttpUrlList, parseOptionalHttpUrl } from "@/lib/panel/media";
 import type { EntryPolicy, EventKind } from "@/lib/panel/types";
 
 type ServiceClient = ReturnType<typeof createServiceClient>;
@@ -52,6 +53,9 @@ export async function createSupplyEventAction(formData: FormData): Promise<void>
   const priceText = String(formData.get("priceText") ?? "").trim().slice(0, 200) || null;
   const description = String(formData.get("description") ?? "").trim().slice(0, 2000) || null;
   const eventKind = String(formData.get("eventKind") ?? "dj") as EventKind;
+  const ticketUrl = parseOptionalHttpUrl(formData.get("ticketUrl"), "Bilet linki");
+  const coverUrl = parseOptionalHttpUrl(formData.get("coverUrl"), "Kapak görseli");
+  const photoUrls = parseHttpUrlList(formData.get("photoUrls"));
   const noArtist =
     formData.get("noArtist") === "on" && creatorSide === "venue" && NO_ARTIST_KINDS.includes(eventKind);
 
@@ -100,6 +104,9 @@ export async function createSupplyEventAction(formData: FormData): Promise<void>
       entry_policy: entryPolicy,
       price_text: priceText,
       description,
+      ticket_url: ticketUrl,
+      cover_url: coverUrl,
+      photo_urls: photoUrls,
       event_kind: eventKind,
       status: initialStatus,
       created_by_entity_id: creatorEntityId,
