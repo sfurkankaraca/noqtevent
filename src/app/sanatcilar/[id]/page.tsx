@@ -8,6 +8,8 @@ import DjGallery from "./DjGallery";
 import ArtistBookingButton from "./ArtistBookingButton";
 import { safeJsonLd } from "@/lib/jsonLd"; // Bulgu 9: </script> kaçışı
 
+const BASE = process.env.NEXT_PUBLIC_URL || "https://www.noqt.events";
+
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -18,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${dj.name} — NOQT`,
     description: dj.bio ?? `${dj.name} NOQT kadrosunda yer alan DJ/sanatçıdır.`,
+    alternates: { canonical: `${BASE}/sanatcilar/${id}` },
   };
 }
 
@@ -60,7 +63,6 @@ export default async function DjDetailPage({ params }: Props) {
   const focalPoints: Record<string, { x: number; y: number }> = dj.focal_points ?? {};
 
   // Person schema — sanatçının sosyal profillerini Google'a bağlar (knowledge/rich sonuç adayı)
-  const BASE = process.env.NEXT_PUBLIC_URL || "https://www.noqt.events";
   const sameAs = [
     dj.instagram_url,
     dj.spotify_url,

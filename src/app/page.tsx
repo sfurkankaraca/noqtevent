@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Navigation from "@/components/layout/Navigation";
 import Footer from "@/components/layout/Footer";
 import Hero from "@/components/home/Hero";
@@ -8,6 +9,10 @@ import { createServiceClient } from "@/lib/supabase";
 import { safeJsonLd } from "@/lib/jsonLd"; // Bulgu 9: </script> kaçışı
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://www.noqt.events";
+
+export const metadata: Metadata = {
+  alternates: { canonical: BASE_URL },
+};
 
 export default async function Home() {
   const supabase = createServiceClient();

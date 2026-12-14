@@ -74,9 +74,10 @@ export const metadata: Metadata = {
       "Kayseri ve Nevşehir'de etkinliklerin müzik deneyimi: DJ, canlı müzik, ses & ışık; düğün, festival, kulüp gecesi ve kurumsal etkinlikler.",
     images: [`${BASE_URL}/noqt-og.jpg`],
   },
-  alternates: {
-    canonical: BASE_URL,
-  },
+  // Kanonik adres burada TANIMLANMAZ: kök layout'taki alternates.canonical
+  // kendi canonical'ı olmayan her sayfaya miras kalıyor ve sanatçı, partner,
+  // konsept sayfalarının kanonik adresini ana sayfa yapıyordu (Search Console
+  // bu sayfaları dizine eklemiyordu, 14 Ara 2026). Her sayfa kendi adresini verir.
   robots: {
     index: true,
     follow: true,
