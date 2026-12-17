@@ -56,7 +56,7 @@ export function buildEventContext(project: EventProjectRow, items: ChecklistItem
 // harcadığını görebilmek için — körlemesine değil veriyle optimize edebilmek üzere.
 type AiTask = { tag: string; maxOutputTokens: number };
 
-async function textGateway(system: string, prompt: string, task: AiTask): Promise<string> {
+export async function textGateway(system: string, prompt: string, task: AiTask): Promise<string> {
   if (!process.env.AI_GATEWAY_API_KEY) {
     throw new Error("AI Gateway anahtarı tanımlı değil. Vercel proje ayarlarından AI_GATEWAY_API_KEY ekleyin.");
   }
