@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Navigation from "@/components/layout/Navigation";
-import Footer from "@/components/layout/Footer";
-import JournalPage from "@/components/sections/JournalPage";
+import VitrinHeader from "@/components/vitrin/VitrinHeader";
+import VitrinFooter from "@/components/vitrin/VitrinFooter";
+import VitrinPage from "@/components/vitrin/VitrinPage";
+import Words from "@/components/vitrin/Words";
 import { createServiceClient } from "@/lib/supabase";
 
 export const metadata: Metadata = {
@@ -21,6 +22,26 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.noqt.events/journal" },
 };
 
+type Post = {
+  id: string;
+  slug: string;
+  title: string;
+  category: string | null;
+  excerpt: string | null;
+  cover_image_url: string | null;
+  read_time: string | null;
+  published_at: string | null;
+};
+
+const label = "text-[13px] font-medium uppercase tracking-[0.03em]";
+// Bazı kayıtlarda süre "5 dk", bazılarında "5 dk okuma" diye tutuluyor
+const readTime = (t: string) => (t.includes("okuma") ? t : `${t} okuma`);
+const meta = (p: Post) =>
+  [
+    p.read_time ? readTime(p.read_time) : null,
+    p.published_at ? new Date(p.published_at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : null,
+  ].filter(Boolean).join(" · ");
+
 export default async function Page() {
   const supabase = createServiceClient();
   const { data: posts } = await supabase
@@ -31,100 +52,74 @@ export default async function Page() {
     .order("published_at", { ascending: false });
 
   const hasPosts = posts && posts.length > 0;
-
-  if (!hasPosts) {
-    return (
-      <>
-        <Navigation />
-        <main className="pt-20"><JournalPage /></main>
-        <Footer />
-      </>
-    );
-  }
-
-  const featured = posts.find((p) => p.is_featured) ?? posts[0];
-  const rest = posts.filter((p) => p.id !== featured.id);
+  const featured = hasPosts ? (posts.find((p) => p.is_featured) ?? posts[0]) : null;
+  const rest = hasPosts && featured ? posts.filter((p) => p.id !== featured.id) : [];
 
   return (
-    <>
-      <Navigation />
-      <main className="pt-20">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 py-16 lg:py-24">
-          <div className="mb-16">
-            <span className="text-xs tracking-[0.25em] uppercase text-muted-foreground font-medium">Yazılar</span>
-            <h1
-              className="text-5xl lg:text-6xl mt-4 text-foreground leading-tight"
-              style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-            >
-              Journal
-            </h1>
-          </div>
+    <VitrinPage>
+      <VitrinHeader />
+      <main className="px-5 pt-36 lg:px-[8vw] lg:pt-44">
+        <p className={`vt-fade text-center text-[#55555B] ${label}`}>Yazılar</p>
+        <h1 className="mt-5 text-center text-[clamp(28px,2.75vw,48px)] leading-[1.2] tracking-[0.03em]"><Words>Journal</Words></h1>
+        <p className="vt-fade mx-auto mt-6 max-w-[44ch] text-center leading-relaxed text-[#55555B]">
+          Düğün müziğinden etkinlik tasarımına, mekan rehberlerinden kültür yazılarına. Deneyim dünyasına dair her şey.
+        </p>
 
-          {/* Featured post */}
-          <Link href={`/journal/${featured.slug}`} className="group block mb-12">
-            <div className={`rounded-2xl overflow-hidden ${featured.color ?? "bg-secondary"} grid grid-cols-1 lg:grid-cols-2 min-h-[360px]`}>
-              <div className="relative min-h-[240px]">
-                {featured.cover_image_url ? (
-                  <Image src={featured.cover_image_url} alt={featured.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
-                ) : null}
-              </div>
-              <div className="p-8 lg:p-12 flex flex-col justify-center bg-white">
-                {featured.category && (
-                  <span className="text-xs uppercase tracking-widest text-muted-foreground font-medium">{featured.category}</span>
-                )}
-                <h2
-                  className="text-3xl lg:text-4xl mt-3 text-foreground leading-tight group-hover:opacity-80 transition-opacity"
-                  style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-                >
-                  {featured.title}
-                </h2>
-                {featured.excerpt && (
-                  <p className="text-muted-foreground mt-4 leading-relaxed line-clamp-3">{featured.excerpt}</p>
-                )}
-                <div className="flex items-center gap-3 mt-6 text-xs text-muted-foreground">
-                  {featured.read_time && <span>{featured.read_time} okuma</span>}
-                  {featured.published_at && (
-                    <span>{new Date(featured.published_at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </Link>
+        {!featured ? (
+          <p className="vt-fade py-32 text-center text-[#55555B]">Yeni yazılar yakında burada.</p>
+        ) : (
+          <>
+            <Link href={`/journal/${featured.slug}`} className="vt-fade group mt-16 block lg:mt-24">
+              {featured.cover_image_url && (
+                <span className="relative mb-8 block aspect-[4/3] overflow-hidden bg-[#E7E7E9] lg:aspect-[16/9]">
+                  <Image src={featured.cover_image_url} alt={featured.title} fill preload sizes="(min-width: 1024px) 84vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                </span>
+              )}
+              <span className={`block border-t border-[#0E0E10]/15 pt-6 text-[#55555B] ${label}`}>
+                {featured.category ?? "Öne çıkan"}
+              </span>
+              <span className="mt-4 block max-w-[24ch] text-[clamp(28px,3.4vw,58px)] leading-[1.12] tracking-[0.02em] text-balance transition-opacity group-hover:opacity-60">
+                {featured.title}
+              </span>
+              {featured.excerpt && (
+                <span className="mt-5 block max-w-[60ch] text-lg leading-relaxed text-[#55555B]">{featured.excerpt}</span>
+              )}
+              <span className="mt-5 block text-[#55555B]">{meta(featured)}</span>
+            </Link>
 
-          {/* Grid */}
-          {rest.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {rest.map((post) => (
-                <Link key={post.id} href={`/journal/${post.slug}`} className="group block">
-                  <div className="rounded-2xl overflow-hidden border border-border hover:border-foreground/15 hover:shadow-md transition-all">
-                    <div className={`relative h-48 ${post.color ?? "bg-secondary"}`}>
-                      {post.cover_image_url ? (
-                        <Image src={post.cover_image_url} alt={post.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
-                      ) : null}
-                    </div>
-                    <div className="p-5 bg-white">
-                      {post.category && (
-                        <span className="text-xs uppercase tracking-widest text-muted-foreground font-medium">{post.category}</span>
-                      )}
-                      <h3 className="font-medium text-foreground mt-1.5 group-hover:opacity-70 transition-opacity line-clamp-2">
-                        {post.title}
-                      </h3>
-                      {post.excerpt && (
-                        <p className="text-xs text-muted-foreground mt-2 line-clamp-2 leading-relaxed">{post.excerpt}</p>
-                      )}
-                      <div className="flex items-center gap-3 mt-4 text-xs text-muted-foreground">
-                        {post.read_time && <span>{post.read_time}</span>}
-                        {post.published_at && <span>{new Date(post.published_at).toLocaleDateString("tr-TR")}</span>}
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+            {rest.length > 0 && (
+              <ul className="mt-24 border-t border-[#0E0E10]/15 lg:mt-36">
+                {rest.map((post) => (
+                  <li key={post.id} className="vt-rise border-b border-[#0E0E10]/15">
+                    <Link href={`/journal/${post.slug}`} className="group grid gap-3 py-8 lg:grid-cols-[1fr_2fr] lg:gap-10 lg:py-10">
+                      <span className={`text-[#55555B] ${label}`}>{post.category}</span>
+                      <span className="flex items-start justify-between gap-6">
+                        <span className="min-w-0">
+                          <span className="block text-[clamp(20px,1.9vw,32px)] leading-[1.2] text-balance transition-opacity group-hover:opacity-60">{post.title}</span>
+                          {post.excerpt && (
+                            <span className="mt-3 line-clamp-2 max-w-[60ch] leading-relaxed text-[#55555B]">{post.excerpt}</span>
+                          )}
+                          <span className="mt-3 block text-[13px] text-[#55555B]">{meta(post)}</span>
+                        </span>
+                        {post.cover_image_url && (
+                          <span className="relative block aspect-[4/5] w-24 shrink-0 overflow-hidden bg-[#E7E7E9] lg:w-40">
+                            <Image src={post.cover_image_url} alt="" fill sizes="(min-width: 1024px) 160px, 96px" className="object-cover" />
+                          </span>
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+
+        <section className="vt-rise mt-32 text-center lg:mt-48">
+          <Link href="/planla" className="inline-block text-[clamp(34px,5vw,72px)] leading-tight underline decoration-1 underline-offset-[0.14em] transition-opacity hover:opacity-50">Teklif al</Link>
+        </section>
       </main>
-      <Footer />
-    </>
+      <VitrinFooter />
+    </VitrinPage>
   );
 }

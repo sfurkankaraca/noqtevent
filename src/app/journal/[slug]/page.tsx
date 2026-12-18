@@ -2,12 +2,19 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Navigation from "@/components/layout/Navigation";
-import Footer from "@/components/layout/Footer";
+import VitrinHeader from "@/components/vitrin/VitrinHeader";
+import VitrinFooter from "@/components/vitrin/VitrinFooter";
+import VitrinPage from "@/components/vitrin/VitrinPage";
+import Words from "@/components/vitrin/Words";
+import Markdown from "@/components/vitrin/Markdown";
 import { createServiceClient } from "@/lib/supabase";
 import { safeJsonLd } from "@/lib/jsonLd"; // Bulgu 9: </script> kaçışı
 
 type Props = { params: Promise<{ slug: string }> };
+
+const label = "text-[13px] font-medium uppercase tracking-[0.03em]";
+// Bazı kayıtlarda süre "5 dk", bazılarında "5 dk okuma" diye tutuluyor
+const readTime = (t: string) => (t.includes("okuma") ? t : `${t} okuma`);
 
 const BASE = process.env.NEXT_PUBLIC_URL || "https://www.noqt.events";
 
@@ -82,101 +89,57 @@ export default async function JournalPostPage({ params }: Props) {
     ],
   };
 
+  const date = post.published_at
+    ? new Date(post.published_at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })
+    : null;
+
   return (
-    <>
+    <VitrinPage>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }} />
-      <Navigation />
-      <main className="pt-20">
-        {/* Hero */}
+      <VitrinHeader />
+      <main className="px-5 pt-36 lg:px-[8vw] lg:pt-44">
+        <header className="text-center">
+          <p className={`vt-fade vt-dim text-[#55555B] ${label}`}>
+            <Link href="/journal" className="py-2.5">Journal</Link>
+            {post.category && <><span aria-hidden className="mx-2">/</span>{post.category}</>}
+          </p>
+          <h1 className="mx-auto mt-5 max-w-[26ch] text-[clamp(28px,3.2vw,56px)] leading-[1.15] tracking-[0.02em] text-balance">
+            <Words>{post.title}</Words>
+          </h1>
+          {(post.read_time || date) && (
+            <p className="vt-fade mt-6 text-[#55555B]">
+              {[post.read_time ? readTime(post.read_time) : null, date].filter(Boolean).join(" · ")}
+            </p>
+          )}
+        </header>
+
         {post.cover_image_url && (
-          <div className={`relative h-72 lg:h-96 ${post.color ?? "bg-secondary"}`}>
-            <Image src={post.cover_image_url} alt={post.title} fill className="object-cover" sizes="100vw" priority />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-          </div>
+          <figure className="vt-fade mt-14 lg:mt-20">
+            <div className="relative aspect-[4/3] bg-[#E7E7E9] lg:aspect-[16/9]">
+              <Image src={post.cover_image_url} alt={post.title} fill preload sizes="(min-width: 1024px) 84vw, 100vw" className="object-cover" />
+            </div>
+          </figure>
         )}
 
-        <div className="max-w-3xl mx-auto px-6 lg:px-8 py-16">
-          {/* Breadcrumb */}
-          <Link href="/journal" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-            ← Journal
-          </Link>
-
-          {/* Header */}
-          <div className="mt-8 mb-10">
-            {post.category && (
-              <span className="text-xs uppercase tracking-widest text-muted-foreground font-medium">{post.category}</span>
-            )}
-            <h1
-              className="text-4xl lg:text-5xl mt-3 text-foreground leading-tight"
-              style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-            >
-              {post.title}
-            </h1>
-            <div className="flex items-center gap-4 mt-4 text-sm text-muted-foreground">
-              {post.read_time && <span>{post.read_time} okuma</span>}
-              {post.published_at && (
-                <span>
-                  {new Date(post.published_at).toLocaleDateString("tr-TR", {
-                    day: "numeric", month: "long", year: "numeric",
-                  })}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Content */}
+        <article className="vt-fade mx-auto mt-16 max-w-[65ch] lg:mt-24">
           {post.excerpt && !post.content && (
-            <p className="text-lg text-muted-foreground leading-relaxed">{post.excerpt}</p>
+            <p className="text-[clamp(19px,1.5vw,24px)] leading-[1.6] text-[#55555B]">{post.excerpt}</p>
           )}
+          {post.content && <Markdown source={post.content} />}
+        </article>
 
-          {post.content && (
-            <div className="prose prose-neutral max-w-none text-foreground leading-relaxed space-y-4">
-              {post.content.split("\n\n").map((paragraph: string, i: number) => {
-                if (paragraph.startsWith("## ")) {
-                  return (
-                    <h2 key={i} className="text-2xl font-medium mt-8 mb-4" style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}>
-                      {paragraph.slice(3)}
-                    </h2>
-                  );
-                }
-                if (paragraph.startsWith("### ")) {
-                  return (
-                    <h3 key={i} className="text-lg font-medium mt-6 mb-3">
-                      {paragraph.slice(4)}
-                    </h3>
-                  );
-                }
-                return (
-                  <p key={i} className="text-muted-foreground leading-relaxed">
-                    {paragraph}
-                  </p>
-                );
-              })}
-            </div>
-          )}
-
-          {/* CTA */}
-          <div className="mt-16 bg-[oklch(0.975_0.006_80)] rounded-2xl p-8 text-center">
-            <h3
-              className="text-2xl text-foreground"
-              style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-            >
-              Etkinliğini planlamaya hazır mısın?
-            </h3>
-            <p className="text-muted-foreground mt-2 text-sm">
-              Deneyim planlayıcısını kullan, sana özel teklif alalım.
-            </p>
-            <Link
-              href="/planla"
-              className="inline-flex items-center gap-2 mt-5 bg-foreground text-background px-7 py-3.5 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
-            >
-              Planlamaya Başla
-            </Link>
-          </div>
-        </div>
+        <section className="vt-rise mt-32 text-center lg:mt-48">
+          <p className="mx-auto max-w-[30ch] text-[clamp(20px,1.7vw,28px)] leading-[1.45]">Etkinliğini planlamaya hazır mısın?</p>
+          <p className="mx-auto mt-3 max-w-[48ch] text-[#55555B]">Deneyim planlayıcısını kullan, sana özel teklif alalım.</p>
+          <Link href="/planla" className="mt-8 inline-block text-[clamp(34px,5vw,72px)] leading-tight underline decoration-1 underline-offset-[0.14em] transition-opacity hover:opacity-50">Planlamaya başla</Link>
+          <nav aria-label="Journal" className={`vt-dim mt-14 flex flex-wrap justify-center gap-x-8 ${label}`}>
+            <Link href="/journal" className="py-2.5">Tüm yazılar</Link>
+            <Link href="/konseptler" className="py-2.5">Konseptler</Link>
+          </nav>
+        </section>
       </main>
-      <Footer />
-    </>
+      <VitrinFooter />
+    </VitrinPage>
   );
 }
