@@ -6,13 +6,10 @@ export type VitrinItem = { title: string; sub: string; href: string; img: string
 
 export const VITRIN: VitrinItem[] = [
   { title: "Düğün", sub: "Tören", href: "/etkinlikler/dugun-dj", img: "/vitrin/k-eller.jpg", pos: "50% 50%" },
-  { title: "Özel parti", sub: "Gün batımı", href: "/etkinlikler/ozel-parti", img: "/vitrin/k-gunbatimi.jpg", pos: "50% 50%" },
   { title: "Müzik", sub: "Canlı performans", href: "/sanatcilar", img: "/vitrin/k-grup.jpg", pos: "38% 50%" },
   { title: "Kurumsal etkinlik", sub: "Gala gecesi", href: "/etkinlikler/kurumsal-etkinlik", img: "/vitrin/p-kurumsal.jpg", pos: "50% 50%" },
   { title: "After party", sub: "Gece yarısından sonra", href: "/etkinlikler/after-party", img: "/vitrin/k-after.jpg", pos: "40% 50%" },
-  { title: "Düğün", sub: "İkram masası", href: "/etkinlikler/dugun-dj", img: "/vitrin/k-ikram.jpg", pos: "45% 50%" },
   { title: "Kapadokya", sub: "Gün doğumu", href: "/etkinlikler", img: "/vitrin/p-kapadokya.jpg", pos: "45% 50%" },
-  { title: "Açılış ve lansman", sub: "Marka gecesi", href: "/etkinlikler/acilis-lansman", img: "/vitrin/k-kup.jpg", pos: "50% 50%" },
   { title: "Kutlama", sub: "Tatlı masası", href: "/etkinlikler/ozel-parti", img: "/vitrin/k-tatli2.jpg", pos: "55% 50%" },
   { title: "Oteller ve salonlar", sub: "Bahçe daveti", href: "/salonlar", img: "/vitrin/p-bahce.jpg", pos: "50% 50%" },
   { title: "Gündüz partisi", sub: "Açık hava", href: "/etkinlikler/morning-party", img: "/vitrin/k-leopar.jpg", pos: "60% 50%" },
@@ -34,7 +31,9 @@ export const EVENT_IMAGES: Record<string, [string, string]> = {
 };
 
 /** Kırpma odağı: şeritteki konum etkinlik sayfalarında da geçerli */
-export const imgPos = (src: string) => (src === "/vitrin/k-tatli.jpg" ? "30% 50%" : VITRIN.find((v) => v.img === src)?.pos);
+// Şeritten çıkan ama etkinlik sayfalarında kalan görsellerin odağı
+const EXTRA_POS: Record<string, string> = { "/vitrin/k-tatli.jpg": "30% 50%", "/vitrin/k-gunbatimi.jpg": "50% 50%", "/vitrin/k-ikram.jpg": "45% 50%", "/vitrin/k-kup.jpg": "50% 50%" };
+export const imgPos = (src: string) => EXTRA_POS[src] ?? VITRIN.find((v) => v.img === src)?.pos;
 
 /** Altı ana uzmanlık (Etkinlikler ve Hakkımızda sayfaları) */
 export const EXPERTISE = [
