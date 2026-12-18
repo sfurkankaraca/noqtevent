@@ -8,7 +8,7 @@ import { buildMonthOptions } from "@/lib/concierge";
 export const maxDuration = 60;
 
 export const metadata: Metadata = {
-  title: "AI ile Planla — Saniyeler İçinde Kişisel Etkinlik Önerisi",
+  title: "Birkaç Soruda Planla — Kişisel Etkinlik Önerisi",
   description:
     "Birkaç soruya cevap ver, hayalindeki atmosferi anlat — etkinliğine özel konsept önerilerini ve deneyim taslağını saniyeler içinde al.",
   alternates: { canonical: "https://www.noqt.events/planla/ai" },
