@@ -2,6 +2,7 @@
 
 import { VENUE_TYPES, type PlannerData } from "../PlannerStore";
 import { motion, AnimatePresence } from "framer-motion";
+import { field, option, primary } from "./ui";
 
 type Props = {
   data: PlannerData;
@@ -17,46 +18,43 @@ export default function Step5Venue({ data, update, onNext }: Props) {
   const canContinue = data.hasVenue !== null;
 
   return (
-    <div className="space-y-6 max-w-lg">
+    <div className="mx-auto max-w-xl space-y-12">
       {/* Tahmini davetli sayısı — her zaman göster */}
-      <div className="space-y-2">
-        <label className="text-xs text-muted-foreground tracking-wide font-medium">Tahmini davetli sayısı</label>
+      <label className="block text-[#55555B]">
+        Tahmini davetli sayısı
         <input
           type="number"
           min={1}
+          inputMode="numeric"
           value={data.guestCount}
           onChange={(e) => update({ guestCount: e.target.value })}
           placeholder="ör. 150"
-          className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+          className={field}
         />
-      </div>
+      </label>
 
       {/* Mekan var mı? */}
-      <div className="space-y-3">
-        <p className="text-xs text-muted-foreground tracking-wide font-medium">Mekanın var mı?</p>
-        <div className="flex gap-4">
+      <fieldset>
+        <legend className="text-[#55555B]">Mekanın var mı?</legend>
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <button
+            type="button"
+            aria-pressed={data.hasVenue === true}
             onClick={() => selectYesNo(true)}
-            className={`flex-1 py-4 rounded-2xl border-2 text-sm font-medium transition-all ${
-              data.hasVenue === true
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-card text-foreground hover:border-foreground/40"
-            }`}
+            className={option(data.hasVenue === true)}
           >
             Evet, mekanım var
           </button>
           <button
+            type="button"
+            aria-pressed={data.hasVenue === false}
             onClick={() => selectYesNo(false)}
-            className={`flex-1 py-4 rounded-2xl border-2 text-sm font-medium transition-all ${
-              data.hasVenue === false
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-card text-foreground hover:border-foreground/40"
-            }`}
+            className={option(data.hasVenue === false)}
           >
             Hayır, yardım istiyorum
           </button>
         </div>
-      </div>
+      </fieldset>
 
       <AnimatePresence mode="wait">
         {data.hasVenue === true && (
@@ -65,58 +63,54 @@ export default function Step5Venue({ data, update, onNext }: Props) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
-            className="space-y-2"
           >
-            <label className="text-xs text-muted-foreground tracking-wide font-medium">Mekan adı</label>
-            <input
-              type="text"
-              value={data.venueName}
-              onChange={(e) => update({ venueName: e.target.value })}
-              placeholder="ör. Çırağan Palace, Villa Kalamış…"
-              className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
-            />
+            <label className="block text-[#55555B]">
+              Mekan adı
+              <input
+                type="text"
+                value={data.venueName}
+                onChange={(e) => update({ venueName: e.target.value })}
+                placeholder="ör. Çırağan Palace, Villa Kalamış…"
+                className={field}
+              />
+            </label>
           </motion.div>
         )}
 
         {data.hasVenue === false && (
-          <motion.div
+          <motion.fieldset
             key="no-venue"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
-            className="space-y-4"
           >
-            <p className="text-sm text-muted-foreground">Hangi tip mekan hayal ediyorsun?</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <legend className="text-[#55555B]">Hangi tip mekan hayal ediyorsun?</legend>
+            <div className="mt-4 grid grid-cols-2 gap-2">
               {VENUE_TYPES.map((vt) => (
                 <button
                   key={vt.id}
+                  type="button"
+                  aria-pressed={data.venueType === vt.id}
                   onClick={() => update({ venueType: vt.id })}
-                  className={`py-4 px-3 rounded-xl border-2 text-sm font-medium transition-all ${
-                    data.venueType === vt.id
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border bg-card text-foreground hover:border-foreground/40"
-                  }`}
+                  className={option(data.venueType === vt.id)}
                 >
                   {vt.label}
                 </button>
               ))}
             </div>
-          </motion.div>
+          </motion.fieldset>
         )}
       </AnimatePresence>
 
       {canContinue && (
         <motion.button
+          type="button"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           onClick={onNext}
-          className="inline-flex items-center gap-2 bg-foreground text-background px-7 py-3.5 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
+          className={`w-full ${primary}`}
         >
           Devam Et
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
         </motion.button>
       )}
     </div>

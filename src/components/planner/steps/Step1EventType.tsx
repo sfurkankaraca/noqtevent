@@ -1,6 +1,7 @@
 "use client";
 
 import { EVENT_TYPES, type PlannerData } from "../PlannerStore";
+import { option } from "./ui";
 
 type Props = {
   data: PlannerData;
@@ -15,26 +16,21 @@ export default function Step1EventType({ data, update, onNext }: Props) {
   };
 
   return (
-    <div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {EVENT_TYPES.map((type) => {
-          const selected = data.eventType === type.id;
-          return (
-            <button
-              key={type.id}
-              onClick={() => select(type.id)}
-              className={`flex flex-col items-start gap-3 p-5 rounded-2xl border-2 text-left transition-all duration-200 hover:border-foreground/40 ${
-                selected
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-card text-foreground"
-              }`}
-            >
-              <span className="text-2xl">{type.emoji}</span>
-              <span className="flex-1 text-sm font-medium leading-snug">{type.label}</span>
-            </button>
-          );
-        })}
-      </div>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-3">
+      {EVENT_TYPES.map((type) => {
+        const selected = data.eventType === type.id;
+        return (
+          <button
+            key={type.id}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => select(type.id)}
+            className={`flex min-h-[88px] items-end break-words ${option(selected)}`}
+          >
+            {type.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

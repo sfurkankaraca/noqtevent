@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { type PlannerData, MUSIC_CONCEPTS, type MusicConcept, type EventSections, getConceptMode } from "../PlannerStore";
+import { field, label as caps, option, primary, textButton } from "./ui";
 
 type Dj = {
   id: string; name: string; performer_type: string | null;
@@ -20,15 +21,6 @@ const PERFORMER_TYPE_LABELS: Record<string, string> = {
   host: "Sunucu / MC", moderator: "Moderatör",
 };
 
-const CARD_BG_COLORS = [
-  "bg-[oklch(0.88_0.05_75)]",
-  "bg-[oklch(0.92_0.02_320)]",
-  "bg-[oklch(0.94_0.01_200)]",
-  "bg-[oklch(0.91_0.025_160)]",
-  "bg-[oklch(0.90_0.04_55)]",
-  "bg-[oklch(0.93_0.008_280)]",
-];
-
 type Props = {
   data: PlannerData;
   update: (partial: Partial<PlannerData>) => void;
@@ -42,25 +34,30 @@ const LIVE_PERFORMER_TYPES = ["artist", "trio", "grup", "bando", "orkestra"];
 const KARSILAMA_LIVE_PERFORMER_TYPES = ["trio", "bando"];
 const ANA_KUTLAMA_LIVE_PERFORMER_TYPES = ["artist", "grup", "orkestra"];
 
+// ─── ORTAK PARÇALAR ───────────────────────────────────────────────────────────
+
+const question = "mb-4 text-[clamp(20px,1.7vw,28px)] leading-tight";
+const cardGrid = "grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3";
+const secondary = "inline-flex min-h-[52px] cursor-pointer items-center justify-center border border-[#0E0E10]/15 px-8 py-4 text-[#55555B] transition-colors hover:border-[#0E0E10]/50 hover:text-[#0E0E10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E0E10]";
+
 // ─── MOD SEÇİMİ (DJ / Canlı Müzik) ────────────────────────────────────────────
 
 function ModeToggle({ mode, onChange }: { mode: "dj" | "live" | ""; onChange: (m: "dj" | "live") => void }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-2">
       {([
-        { id: "dj" as const, emoji: "🎧", label: "DJ", desc: "Elektronik müzik, mix ve set" },
-        { id: "live" as const, emoji: "🎸", label: "Canlı Müzik", desc: "Canlı çalgı, vokal, grup" },
+        { id: "dj" as const, label: "DJ", desc: "Elektronik müzik, mix ve set" },
+        { id: "live" as const, label: "Canlı Müzik", desc: "Canlı çalgı, vokal, grup" },
       ]).map((opt) => (
         <button
           key={opt.id}
+          type="button"
+          aria-pressed={mode === opt.id}
           onClick={() => onChange(opt.id)}
-          className={`rounded-2xl border-2 p-4 text-left transition-all ${
-            mode === opt.id ? "border-foreground bg-foreground/5" : "border-border hover:border-foreground/25"
-          }`}
+          className={`py-4 ${option(mode === opt.id)}`}
         >
-          <p className="text-xl mb-1">{opt.emoji}</p>
-          <p className="text-sm font-semibold text-foreground">{opt.label}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">{opt.desc}</p>
+          <span className="block text-[17px]">{opt.label}</span>
+          <span className={`mt-1 block text-[13px] ${mode === opt.id ? "text-[#FAFAFB]/70" : "text-[#55555B]"}`}>{opt.desc}</span>
         </button>
       ))}
     </div>
@@ -69,123 +66,108 @@ function ModeToggle({ mode, onChange }: { mode: "dj" | "live" | ""; onChange: (m
 
 // ─── SANATÇI FOTOĞRAF GALERİSİ ────────────────────────────────────────────────
 
-function PhotoGallery({ photos, name, bgColor, focalPoints }: {
-  photos: string[]; name: string; bgColor: string;
+function PhotoGallery({ photos, name, focalPoints }: {
+  photos: string[]; name: string;
   focalPoints?: Record<string, { x: number; y: number }> | null;
 }) {
   const [active, setActive] = useState(0);
   const fp = focalPoints?.[photos[active]] ?? { x: 50, y: 50 };
   return (
-    <div className={`${bgColor} h-40 relative overflow-hidden`}>
-      <Image src={photos[active]} alt={name} fill className="object-cover" style={{ objectPosition: `${fp.x}% ${fp.y}%` }} unoptimized />
+    <>
+      <Image src={photos[active]} alt={name} fill sizes="(min-width: 640px) 240px, 46vw" className="object-cover" style={{ objectPosition: `${fp.x}% ${fp.y}%` }} />
       {photos.length > 1 && (
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-10">
+        <div className="absolute bottom-1 left-1/2 z-10 flex -translate-x-1/2">
           {photos.map((_, i) => (
             <button
               key={i}
               type="button"
+              aria-label={`${i + 1}. fotoğraf`}
+              aria-pressed={i === active}
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); setActive(i); }}
-              className={`w-1.5 h-1.5 rounded-full transition-all ${i === active ? "bg-white scale-125" : "bg-white/50"}`}
-            />
+              className="grid size-6 cursor-pointer place-items-center"
+            >
+              <span className={`size-1.5 transition-colors ${i === active ? "bg-white" : "bg-white/50"}`} />
+            </button>
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
-// ─── SANATÇI KARTI (sanatçılar sayfasındaki gibi — foto galeri + hover video) ──
+// ─── SANATÇI KARTI (sanatçılar sayfasındaki gibi — foto galeri + video) ──
 
 function proxyVideo(url: string): string {
   if (!url || !url.includes("media.noqt.events")) return url;
   return `/api/video?url=${encodeURIComponent(url)}`;
 }
 
-function ArtistCard({ dj, selected, onToggle, bgColor }: {
-  dj: Dj; selected: boolean; onToggle: () => void; bgColor: string;
+function ArtistCard({ dj, selected, onToggle }: {
+  dj: Dj; selected: boolean; onToggle: () => void;
 }) {
   const allPhotos = dj.photos && dj.photos.length > 0 ? dj.photos : dj.photo_url ? [dj.photo_url] : [];
   const initials = dj.name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
   const [playingVideo, setPlayingVideo] = useState(false);
 
   return (
-    <div className={`rounded-2xl overflow-hidden border-2 bg-card transition-all ${
-      selected ? "border-foreground" : "border-border hover:border-foreground/30"
-    }`}>
-      <div className="relative group cursor-pointer" onClick={playingVideo ? undefined : onToggle}>
+    <div className="min-w-0">
+      <div className="relative aspect-[4/5] cursor-pointer overflow-hidden bg-[#E7E7E9]" onClick={playingVideo ? undefined : onToggle}>
         {playingVideo && dj.preview_video_url ? (
           <video
             src={proxyVideo(dj.preview_video_url)}
             controls autoPlay playsInline
-            className="w-full h-40 object-cover bg-black"
+            className="absolute inset-0 h-full w-full bg-black object-cover"
             onClick={(e) => e.stopPropagation()}
           />
         ) : allPhotos.length > 0 ? (
-          <PhotoGallery photos={allPhotos} name={dj.name} bgColor={bgColor} focalPoints={dj.focal_points} />
+          <PhotoGallery photos={allPhotos} name={dj.name} focalPoints={dj.focal_points} />
         ) : (
-          <div className={`${bgColor} h-40 flex items-center justify-center`}>
-            <span className="text-3xl font-light text-foreground/30" style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)" }}>
-              {initials}
-            </span>
-          </div>
+          <span className="absolute inset-0 grid place-items-center text-[40px] text-[#0E0E10]/15">
+            {initials}
+          </span>
         )}
 
         {!playingVideo && dj.preview_video_url && (
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setPlayingVideo(true); }}
-            className="absolute inset-0 flex items-center justify-center"
+            aria-label={`${dj.name} videosunu izle`}
+            className="absolute inset-0 grid cursor-pointer place-items-center"
           >
-            <span className="w-11 h-11 bg-black/50 group-hover:bg-black/65 transition-colors rounded-full flex items-center justify-center border border-white/40">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3" /></svg>
-            </span>
+            <span className={`bg-[#FAFAFB] px-3 py-2 text-[#0E0E10] ${caps}`}>Video</span>
           </button>
         )}
 
-        {!playingVideo && (
-          <span className={`absolute top-3 right-3 z-10 w-6 h-6 rounded-full border flex items-center justify-center text-xs ${
-            selected ? "bg-foreground text-background border-foreground" : "bg-background/80 backdrop-blur-sm border-border text-transparent"
-          }`}>
-            ✓
+        {!playingVideo && selected && (
+          <span className={`absolute top-0 left-0 z-10 bg-[#0E0E10] px-2.5 py-1.5 text-[#FAFAFB] ${caps}`}>
+            Seçildi
           </span>
         )}
       </div>
 
-      <div className="p-3.5">
-        <div className="flex items-center gap-2 flex-wrap">
-          <p className="text-sm font-semibold text-foreground">{dj.name}</p>
-          {dj.performer_type && (
-            <span className="text-[10px] px-2 py-0.5 bg-secondary rounded-full text-muted-foreground">
-              {PERFORMER_TYPE_LABELS[dj.performer_type] ?? dj.performer_type}
-            </span>
-          )}
-        </div>
-        {(dj.city || dj.speciality) && (
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {[dj.city ? `📍 ${dj.city}` : null, dj.speciality].filter(Boolean).join(" · ")}
-          </p>
-        )}
-        <div className="flex items-center gap-2 mt-3">
-          <button
-            type="button"
-            onClick={onToggle}
-            className={`flex-1 text-xs py-2 rounded-full font-medium transition-all ${
-              selected ? "bg-foreground text-background" : "bg-secondary text-foreground hover:bg-foreground/10"
-            }`}
-          >
-            {selected ? "Seçildi ✓" : "Seç"}
-          </button>
-          <Link
-            href={`/sanatcilar/${dj.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="text-xs py-2 px-3 rounded-full border border-border text-foreground hover:border-foreground/40 transition-colors whitespace-nowrap"
-          >
-            Profile git →
-          </Link>
-        </div>
-      </div>
+      <p className="mt-3 text-[17px] leading-tight">{dj.name}</p>
+      {(dj.performer_type || dj.city || dj.speciality) && (
+        <p className="mt-1 text-[13px] text-[#55555B]">
+          {[dj.performer_type ? (PERFORMER_TYPE_LABELS[dj.performer_type] ?? dj.performer_type) : null, dj.city, dj.speciality].filter(Boolean).join(" · ")}
+        </p>
+      )}
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={onToggle}
+        className={`mt-3 w-full text-center ${option(selected)}`}
+      >
+        {selected ? "Seçildi" : "Seç"}
+      </button>
+      <Link
+        href={`/sanatcilar/${dj.id}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()}
+        className={`text-[#55555B] ${textButton}`}
+      >
+        Profile git
+      </Link>
     </div>
   );
 }
@@ -207,23 +189,37 @@ function ArtistMiniStrip({ concept, mode, djs, selectedIds, onToggle }: {
   if (matches.length === 0) return null;
 
   return (
-    <div className="mt-3 pt-3 border-t border-black/8 space-y-2">
-      <p className="text-[10px] font-medium text-foreground/50 uppercase tracking-wide">
+    <div className="mt-10 border-t border-[#0E0E10]/15 pt-5">
+      <p className="text-[17px] leading-tight">{concept.name}</p>
+      <p className={`mt-1 mb-5 text-[#55555B] ${caps}`}>
         {mode === "dj" ? "Bu konsept için önerdiğimiz DJ'ler" : "Bu konsept için önerdiğimiz sanatçı/gruplar"}
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" onClick={(e) => e.stopPropagation()}>
-        {matches.map((dj, i) => (
+      <div className={cardGrid}>
+        {matches.map((dj) => (
           <ArtistCard
             key={dj.id}
             dj={dj}
             selected={selectedIds.includes(dj.id)}
             onToggle={() => onToggle(dj.id)}
-            bgColor={CARD_BG_COLORS[i % CARD_BG_COLORS.length]}
           />
         ))}
       </div>
     </div>
   );
+}
+
+/** Seçili konseptlerin sanatçı şeritleri, kart ızgarasının altında tam genişlikte */
+function Strips({ concepts, selected, mode, djs, selectedIds, onToggle }: {
+  concepts: MusicConcept[];
+  selected: string[];
+  mode: "dj" | "live";
+  djs: Dj[];
+  selectedIds: string[];
+  onToggle: (id: string) => void;
+}) {
+  return concepts
+    .filter((c) => selected.includes(c.id))
+    .map((c) => <ArtistMiniStrip key={c.id} concept={c} mode={mode} djs={djs} selectedIds={selectedIds} onToggle={onToggle} />);
 }
 
 // ─── RECOMMENDATION LOGIC ─────────────────────────────────────────────────────
@@ -274,106 +270,50 @@ function ConceptCard({
   isRecommended?: boolean;
   recommendText?: string;
 }) {
-  const dark = concept.dark;
-  const textColor = dark ? "text-white" : "text-foreground";
-  const mutedColor = dark ? "text-white/60" : "text-foreground/55";
-  const tagBg = dark ? "bg-white/12 text-white/70" : "bg-black/7 text-foreground/60";
-  const borderColor = dark ? "border-white/10" : "border-foreground/8";
-
   return (
     <button
+      type="button"
+      aria-pressed={selected}
       onClick={onSelect}
-      className={`relative flex flex-col text-left rounded-2xl overflow-hidden border-2 transition-all duration-200 w-full ${
-        selected
-          ? "border-foreground shadow-lg scale-[1.01]"
-          : "border-transparent hover:border-foreground/20"
-      } ${concept.color}`}
+      className="group block w-full min-w-0 cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0E0E10]"
     >
-      {/* Cover */}
-      {coverUrl && (
-        <div className="relative h-36 w-full overflow-hidden flex-shrink-0">
-          <Image src={coverUrl} alt={concept.name} fill className="object-cover" unoptimized />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
-          {isRecommended && (
-            <span className="absolute top-2.5 left-2.5 text-[10px] font-semibold tracking-wider bg-white/95 text-foreground px-2 py-0.5 rounded-full uppercase">
-              ★ Önerilen
-            </span>
-          )}
-        </div>
-      )}
-
-      <div className="p-4 space-y-2.5 flex-1">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xl leading-none">{concept.emoji}</span>
-            <p className={`text-sm font-semibold leading-tight ${textColor}`}>{concept.name}</p>
-          </div>
-          {isRecommended && !coverUrl && (
-            <span className={`text-[9px] font-semibold tracking-wider px-1.5 py-0.5 rounded-full flex-shrink-0 ${
-              dark ? "bg-white/20 text-white" : "bg-foreground/12 text-foreground"
-            }`}>
-              ★ Önerilen
-            </span>
-          )}
-        </div>
-
-        {/* Description */}
-        <p className={`text-xs leading-relaxed ${mutedColor}`}>{concept.description}</p>
-
-        {/* Musical direction */}
-        <div className="flex flex-wrap gap-1">
-          {concept.musicalDirection.slice(0, 3).map((d) => (
-            <span key={d} className={`text-[10px] px-2 py-0.5 rounded-full ${tagBg}`}>{d}</span>
-          ))}
-        </div>
-
-        {/* Example artists */}
-        {concept.references.length > 0 && (
-          <div className={`text-[10px] leading-relaxed ${mutedColor} border-t ${borderColor} pt-2`}>
-            <span className="font-medium">Örnek sanatçılar: </span>
-            {concept.references.slice(0, 4).join(", ")}
-          </div>
+      <span className={`relative block aspect-[4/5] overflow-hidden ${selected ? "ring-2 ring-[#0E0E10] ring-offset-4 ring-offset-[#FAFAFB]" : ""}`}>
+        {coverUrl ? (
+          <span className="absolute inset-0 bg-[#E7E7E9]">
+            <Image src={coverUrl} alt="" fill sizes="(min-width: 640px) 240px, 46vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+          </span>
+        ) : (
+          // Kapağı olmayan konsept: aynı oranda yalın metin kartı
+          <span className="absolute inset-0 flex flex-col justify-end border border-[#0E0E10]/15 p-4 transition-colors group-hover:border-[#0E0E10]/40">
+            {concept.musicalDirection.length > 0 ? (
+              concept.musicalDirection.slice(0, 4).map((m) => (
+                <span key={m} className="block text-[17px] leading-[1.2] text-balance">{m}</span>
+              ))
+            ) : (
+              <span className="text-[22px] leading-[1.1] text-balance">{concept.name}</span>
+            )}
+          </span>
         )}
-
-        {/* Energy */}
-        <div className="flex items-center gap-2">
-          <span className={`text-[10px] font-medium ${mutedColor}`}>Enerji</span>
-          <div className="flex gap-0.5">
-            {Array.from({ length: 10 }, (_, i) => (
-              <div key={i} className={`h-1 rounded-full ${
-                i < concept.energyLevel
-                  ? dark ? "bg-white/75 w-2" : "bg-foreground/50 w-2"
-                  : dark ? "bg-white/12 w-1.5" : "bg-foreground/10 w-1.5"
-              }`} />
-            ))}
-          </div>
-        </div>
-
-        {/* Recommend reason */}
-        {isRecommended && recommendText && (
-          <p className={`text-[10px] italic ${dark ? "text-white/45" : "text-foreground/40"}`}>
-            ✦ {recommendText}
-          </p>
-        )}
-      </div>
-
-      {/* Checkmark */}
-      <AnimatePresence>
         {selected && (
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-foreground text-background flex items-center justify-center shadow-md"
-          >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </motion.div>
+          <span className={`absolute top-0 left-0 bg-[#0E0E10] px-2.5 py-1.5 text-[#FAFAFB] ${caps}`}>Seçildi</span>
         )}
-      </AnimatePresence>
+      </span>
+
+      <span className="mt-4 block text-[17px] leading-tight">{concept.name}</span>
+      {isRecommended && <span className={`mt-1.5 block text-[#55555B] ${caps}`}>Önerilen</span>}
+      <span className="mt-2 block text-[14px] leading-relaxed text-[#55555B]">{concept.description}</span>
+      {concept.musicalDirection.length > 0 && (
+        <span className="mt-2 block text-[13px] text-[#55555B]">{concept.musicalDirection.slice(0, 3).join(" · ")}</span>
+      )}
+      {concept.references.length > 0 && (
+        <span className="mt-2 block text-[13px] leading-relaxed text-[#55555B]">
+          Örnek sanatçılar: {concept.references.slice(0, 4).join(", ")}
+        </span>
+      )}
+      <span className="mt-2 block text-[13px] text-[#55555B]">Enerji {concept.energyLevel}/10</span>
+      {isRecommended && recommendText && (
+        <span className="mt-2 block text-[13px] text-[#0E0E10]">{recommendText}</span>
+      )}
     </button>
   );
 }
@@ -382,11 +322,8 @@ function ConceptCard({
 
 function ExpandButton({ expanded, count, onToggle }: { expanded: boolean; count: number; onToggle: () => void }) {
   return (
-    <button
-      onClick={onToggle}
-      className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-2 flex items-center justify-center gap-1.5 border border-dashed border-border rounded-xl hover:border-foreground/30"
-    >
-      {expanded ? "▲ Daha az göster" : `▼ Diğer ${count} konsepti gör`}
+    <button type="button" aria-expanded={expanded} onClick={onToggle} className={`w-full ${secondary}`}>
+      {expanded ? "Daha az göster" : `Diğer ${count} konsepti gör`}
     </button>
   );
 }
@@ -395,19 +332,23 @@ function ExpandButton({ expanded, count, onToggle }: { expanded: boolean; count:
 
 function TimePicker({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <div className="flex items-center gap-3">
-      <p className="text-xs text-muted-foreground font-medium">{label}</p>
-      <input
-        type="time" value={value} onChange={(e) => onChange(e.target.value)}
-        className="px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:border-foreground/40 transition-colors"
-      />
-    </div>
+    <label className="block max-w-xs text-[#55555B]">
+      {label}
+      <input type="time" value={value} onChange={(e) => onChange(e.target.value)} className={field} />
+    </label>
   );
 }
 
+const expandMotion = {
+  initial: { opacity: 0, height: 0 },
+  animate: { opacity: 1, height: "auto" },
+  exit: { opacity: 0, height: 0 },
+  transition: { duration: 0.25 },
+} as const;
+
 // ─── KARŞILAMA PANEL ──────────────────────────────────────────────────────────
 
-function KarsilamaPanel({ sections, onChange, coverMap, onAdvance, eventType, activeSlugs, djs, selectedDjIds, onToggleDj }: {
+function KarsilamaPanel({ sections, onChange, coverMap, eventType, activeSlugs, djs, selectedDjIds, onToggleDj }: {
   sections: EventSections;
   onChange: (s: EventSections) => void;
   coverMap: Record<string, string>;
@@ -443,13 +384,11 @@ function KarsilamaPanel({ sections, onChange, coverMap, onAdvance, eventType, ac
   const hasLiveSelection = mode === "live" && liveArtists.some((a) => selectedDjIds.includes(a.id));
 
   return (
-    <div className="space-y-5">
-      {/* Section explanation */}
-      <div className="bg-[oklch(0.97_0.005_80)] rounded-2xl p-4 border border-border">
-        <p className="text-sm text-foreground leading-relaxed">
-          <span className="font-medium">Karşılama</span>, misafirlerinizin birbirleriyle sohbet edip müzikle atmosfere yavaş yavaş girdiği ısınma bölümü. Müzik arka planda akar, sohbeti destekler — dikkat çekmez.
-        </p>
-      </div>
+    <div className="space-y-12">
+      {/* Bölüm açıklaması */}
+      <p className="max-w-[60ch] leading-relaxed text-[#55555B]">
+        <span className="text-[#0E0E10]">Karşılama</span>, misafirlerinizin birbirleriyle sohbet edip müzikle atmosfere yavaş yavaş girdiği ısınma bölümü. Müzik arka planda akar, sohbeti destekler — dikkat çekmez.
+      </p>
 
       <TimePicker
         label="Başlangıç saati"
@@ -458,59 +397,47 @@ function KarsilamaPanel({ sections, onChange, coverMap, onAdvance, eventType, ac
       />
 
       <div>
-        <p className="text-sm font-medium text-foreground mb-3">DJ mi, canlı müzik mi olsun?</p>
+        <p className={question}>DJ mi, canlı müzik mi olsun?</p>
         <ModeToggle mode={mode} onChange={setMode} />
       </div>
 
       {mode === "dj" && (
         <div>
-          <p className="text-sm font-medium text-foreground mb-3">Nasıl bir atmosfer olsun?</p>
+          <p className={question}>Nasıl bir atmosfer olsun?</p>
 
-          {/* Recommended */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={cardGrid}>
             {recommended.map((c) => (
-              <div key={c.id}>
-                <ConceptCard
-                  concept={c}
-                  selected={selected.includes(c.id)}
-                  onSelect={() => selectConcept(c.id)}
-                  coverUrl={coverMap[c.id]}
-                  isRecommended
-                  recommendText={recommendReason(c, eventType)}
-                />
-                {selected.includes(c.id) && (
-                  <ArtistMiniStrip concept={c} mode={mode} djs={djs} selectedIds={selectedDjIds} onToggle={onToggleDj} />
-                )}
-              </div>
+              <ConceptCard
+                key={c.id}
+                concept={c}
+                selected={selected.includes(c.id)}
+                onSelect={() => selectConcept(c.id)}
+                coverUrl={coverMap[c.id]}
+                isRecommended
+                recommendText={recommendReason(c, eventType)}
+              />
             ))}
           </div>
+          <Strips concepts={recommended} selected={selected} mode={mode} djs={djs} selectedIds={selectedDjIds} onToggle={onToggleDj} />
 
-          {/* Expand */}
           {others.length > 0 && (
-            <div className="mt-3 space-y-3">
+            <div className="mt-10 space-y-10">
               <ExpandButton expanded={expanded} count={others.length} onToggle={() => setExpanded((p) => !p)} />
               <AnimatePresence>
                 {expanded && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-hidden"
-                  >
-                    {others.map((c) => (
-                      <div key={c.id}>
+                  <motion.div {...expandMotion} className="overflow-hidden px-1.5 pt-1.5 pb-1">
+                    <div className={cardGrid}>
+                      {others.map((c) => (
                         <ConceptCard
+                          key={c.id}
                           concept={c}
                           selected={selected.includes(c.id)}
                           onSelect={() => selectConcept(c.id)}
                           coverUrl={coverMap[c.id]}
                         />
-                        {selected.includes(c.id) && (
-                          <ArtistMiniStrip concept={c} mode={mode} djs={djs} selectedIds={selectedDjIds} onToggle={onToggleDj} />
-                        )}
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                    <Strips concepts={others} selected={selected} mode={mode} djs={djs} selectedIds={selectedDjIds} onToggle={onToggleDj} />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -522,21 +449,20 @@ function KarsilamaPanel({ sections, onChange, coverMap, onAdvance, eventType, ac
       {/* Canlı müzik: doğrudan kataloğumuzdaki uygun sanatçılar (trio / bando) */}
       {mode === "live" && (
         <div>
-          <p className="text-sm font-medium text-foreground mb-3">Kadromuzdan trio ve bando ekipleri</p>
+          <p className={question}>Kadromuzdan trio ve bando ekipleri</p>
           {liveArtists.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {liveArtists.map((dj, i) => (
+            <div className={cardGrid}>
+              {liveArtists.map((dj) => (
                 <ArtistCard
                   key={dj.id}
                   dj={dj}
                   selected={selectedDjIds.includes(dj.id)}
                   onToggle={() => onToggleDj(dj.id)}
-                  bgColor={CARD_BG_COLORS[i % CARD_BG_COLORS.length]}
                 />
               ))}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[#55555B]">
               Bu kategoride şu an kadromuzda görünen sanatçı yok — talebini aldıktan sonra ekibimiz sana uygun ismi önerecek.
             </p>
           )}
@@ -547,7 +473,7 @@ function KarsilamaPanel({ sections, onChange, coverMap, onAdvance, eventType, ac
         <motion.p
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-xs text-muted-foreground text-center"
+          className={`text-center text-[#55555B] ${caps}`}
         >
           Ana kutlamaya geçiliyor…
         </motion.p>
@@ -608,7 +534,7 @@ function AnaKutlamaPanel({ sections, onChange, coverMap, onAdvance, eventType, a
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
       <TimePicker
         label="Başlangıç saati"
         value={sections.anaKutlama.startTime}
@@ -616,34 +542,30 @@ function AnaKutlamaPanel({ sections, onChange, coverMap, onAdvance, eventType, a
       />
 
       <div>
-        <p className="text-sm font-medium text-foreground mb-2">DJ mi, canlı müzik mi olsun?</p>
+        <p className={question}>DJ mi, canlı müzik mi olsun?</p>
         <ModeToggle mode={mode} onChange={setMode} />
       </div>
 
       {/* DJ: modern mi geleneksel mi? */}
       {mode === "dj" && (
         <div>
-          <p className="text-sm font-medium text-foreground mb-2">Geleneksel mi, modern mi?</p>
-          <div className="grid grid-cols-2 gap-3">
+          <p className={question}>Geleneksel mi, modern mi?</p>
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
+              aria-pressed={style === "modern"}
               onClick={() => setStyle("modern")}
-              className={`rounded-2xl border-2 p-4 text-left transition-all ${
-                style === "modern" ? "border-foreground bg-foreground/5" : "border-border hover:border-foreground/25"
-              }`}
+              className={`py-4 ${option(style === "modern")}`}
             >
-              <p className="text-xl mb-1">✨</p>
-              <p className="text-sm font-semibold text-foreground">Modern</p>
+              Modern
             </button>
             <button
               type="button"
+              aria-pressed={style === "traditional"}
               onClick={() => setStyle("traditional")}
-              className={`rounded-2xl border-2 p-4 text-left transition-all ${
-                style === "traditional" ? "border-foreground bg-foreground/5" : "border-border hover:border-foreground/25"
-              }`}
+              className={`py-4 ${option(style === "traditional")}`}
             >
-              <p className="text-xl mb-1">🔥</p>
-              <p className="text-sm font-semibold text-foreground">Geleneksel</p>
+              Geleneksel
             </button>
           </div>
         </div>
@@ -651,52 +573,42 @@ function AnaKutlamaPanel({ sections, onChange, coverMap, onAdvance, eventType, a
 
       {/* Modern */}
       {mode === "dj" && style === "modern" && (
-        <div className="space-y-3">
-          <p className="text-xs text-muted-foreground">Birden fazla seçebilirsin</p>
+        <div>
+          <p className={`mb-5 text-[#55555B] ${caps}`}>Birden fazla seçebilirsin</p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={cardGrid}>
             {modernRec.map((c) => (
-              <div key={c.id}>
-                <ConceptCard
-                  concept={c}
-                  selected={selected.includes(c.id)}
-                  onSelect={() => toggleConcept(c.id)}
-                  coverUrl={coverMap[c.id]}
-                  isRecommended
-                  recommendText={recommendReason(c, eventType)}
-                />
-                {selected.includes(c.id) && (
-                  <ArtistMiniStrip concept={c} mode={mode} djs={djs} selectedIds={selectedDjIds} onToggle={onToggleDj} />
-                )}
-              </div>
+              <ConceptCard
+                key={c.id}
+                concept={c}
+                selected={selected.includes(c.id)}
+                onSelect={() => toggleConcept(c.id)}
+                coverUrl={coverMap[c.id]}
+                isRecommended
+                recommendText={recommendReason(c, eventType)}
+              />
             ))}
           </div>
+          <Strips concepts={modernRec} selected={selected} mode={mode} djs={djs} selectedIds={selectedDjIds} onToggle={onToggleDj} />
 
           {modernOther.length > 0 && (
-            <div className="space-y-3">
+            <div className="mt-10 space-y-10">
               <ExpandButton expanded={modernExpanded} count={modernOther.length} onToggle={() => setModernExpanded((p) => !p)} />
               <AnimatePresence>
                 {modernExpanded && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-hidden"
-                  >
-                    {modernOther.map((c) => (
-                      <div key={c.id}>
+                  <motion.div {...expandMotion} className="overflow-hidden px-1.5 pt-1.5 pb-1">
+                    <div className={cardGrid}>
+                      {modernOther.map((c) => (
                         <ConceptCard
+                          key={c.id}
                           concept={c}
                           selected={selected.includes(c.id)}
                           onSelect={() => toggleConcept(c.id)}
                           coverUrl={coverMap[c.id]}
                         />
-                        {selected.includes(c.id) && (
-                          <ArtistMiniStrip concept={c} mode={mode} djs={djs} selectedIds={selectedDjIds} onToggle={onToggleDj} />
-                        )}
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                    <Strips concepts={modernOther} selected={selected} mode={mode} djs={djs} selectedIds={selectedDjIds} onToggle={onToggleDj} />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -705,10 +617,10 @@ function AnaKutlamaPanel({ sections, onChange, coverMap, onAdvance, eventType, a
         </div>
       )}
 
-      {/* Traditional */}
+      {/* Geleneksel */}
       {mode === "dj" && style === "traditional" && (
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <div className={cardGrid}>
             {tradRec.map((c) => (
               <ConceptCard
                 key={c.id}
@@ -723,26 +635,22 @@ function AnaKutlamaPanel({ sections, onChange, coverMap, onAdvance, eventType, a
           </div>
 
           {tradOther.length > 0 && (
-            <div className="space-y-3">
+            <div className="mt-10 space-y-10">
               <ExpandButton expanded={tradExpanded} count={tradOther.length} onToggle={() => setTradExpanded((p) => !p)} />
               <AnimatePresence>
                 {tradExpanded && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-hidden"
-                  >
-                    {tradOther.map((c) => (
-                      <ConceptCard
-                        key={c.id}
-                        concept={c}
-                        selected={selected.includes(c.id)}
-                        onSelect={() => toggleConcept(c.id)}
-                        coverUrl={coverMap[c.id]}
-                      />
-                    ))}
+                  <motion.div {...expandMotion} className="overflow-hidden px-1.5 pt-1.5 pb-1">
+                    <div className={cardGrid}>
+                      {tradOther.map((c) => (
+                        <ConceptCard
+                          key={c.id}
+                          concept={c}
+                          selected={selected.includes(c.id)}
+                          onSelect={() => toggleConcept(c.id)}
+                          coverUrl={coverMap[c.id]}
+                        />
+                      ))}
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -753,40 +661,36 @@ function AnaKutlamaPanel({ sections, onChange, coverMap, onAdvance, eventType, a
 
       {/* Canlı müzik: doğrudan kataloğumuzdaki uygun sanatçılar (solist / grup / orkestra) */}
       {mode === "live" && (
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-foreground">Kadromuzdan solist, grup ve orkestralar</p>
+        <div>
+          <p className={question}>Kadromuzdan solist, grup ve orkestralar</p>
           {liveArtists.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {liveArtists.map((dj, i) => (
+            <div className={cardGrid}>
+              {liveArtists.map((dj) => (
                 <ArtistCard
                   key={dj.id}
                   dj={dj}
                   selected={selectedDjIds.includes(dj.id)}
                   onToggle={() => onToggleDj(dj.id)}
-                  bgColor={CARD_BG_COLORS[i % CARD_BG_COLORS.length]}
                 />
               ))}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[#55555B]">
               Bu kategoride şu an kadromuzda görünen sanatçı yok — talebini aldıktan sonra ekibimiz sana uygun ismi önerecek.
             </p>
           )}
         </div>
       )}
 
-      {/* Devam button */}
+      {/* Devam */}
       <button
+        type="button"
         onClick={onAdvance}
-        className={`w-full py-3 rounded-2xl text-sm font-medium transition-all ${
-          hasSelection
-            ? "bg-foreground text-background hover:opacity-90"
-            : "bg-foreground/10 text-foreground/50"
-        }`}
+        className={`w-full ${hasSelection ? primary : secondary}`}
       >
         {hasSelection
-          ? "Seçim yapıldı — After Parti'ye geç →"
-          : "Seçim yapmadan geç →"}
+          ? "Seçim yapıldı — After Parti'ye geç"
+          : "Seçim yapmadan geç"}
       </button>
     </div>
   );
@@ -815,17 +719,15 @@ function AfterPartiPanel({ sections, onChange, coverMap, eventType, activeSlugs 
   };
 
   return (
-    <div className="space-y-5">
-      <div className="bg-[oklch(0.14_0.01_260)] rounded-2xl p-4 border border-white/10">
-        <p className="text-sm text-white/80 leading-relaxed">
-          <span className="font-medium text-white">After Parti</span>, gecenin kapanış bölümü. Enerjinin zirveye çıktığı, dans pistinin en dolduğu ve en uzun süren an.
-        </p>
-      </div>
+    <div className="space-y-12">
+      <p className="max-w-[60ch] leading-relaxed text-[#55555B]">
+        <span className="text-[#0E0E10]">After Parti</span>, gecenin kapanış bölümü. Enerjinin zirveye çıktığı, dans pistinin en dolduğu ve en uzun süren an.
+      </p>
 
       <div>
-        <p className="text-sm font-medium text-foreground mb-3">Gece nasıl kapansın?</p>
+        <p className={question}>Gece nasıl kapansın?</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className={cardGrid}>
           {recommended.map((c) => (
             <ConceptCard
               key={c.id}
@@ -840,26 +742,22 @@ function AfterPartiPanel({ sections, onChange, coverMap, eventType, activeSlugs 
         </div>
 
         {others.length > 0 && (
-          <div className="mt-3 space-y-3">
+          <div className="mt-10 space-y-10">
             <ExpandButton expanded={expanded} count={others.length} onToggle={() => setExpanded((p) => !p)} />
             <AnimatePresence>
               {expanded && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-hidden"
-                >
-                  {others.map((c) => (
-                    <ConceptCard
-                      key={c.id}
-                      concept={c}
-                      selected={selected.includes(c.id)}
-                      onSelect={() => selectConcept(c.id)}
-                      coverUrl={coverMap[c.id]}
-                    />
-                  ))}
+                <motion.div {...expandMotion} className="overflow-hidden px-1.5 pt-1.5 pb-1">
+                  <div className={cardGrid}>
+                    {others.map((c) => (
+                      <ConceptCard
+                        key={c.id}
+                        concept={c}
+                        selected={selected.includes(c.id)}
+                        onSelect={() => selectConcept(c.id)}
+                        coverUrl={coverMap[c.id]}
+                      />
+                    ))}
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -873,9 +771,9 @@ function AfterPartiPanel({ sections, onChange, coverMap, eventType, activeSlugs 
 // ─── MAIN ─────────────────────────────────────────────────────────────────────
 
 const SUB_STEPS = [
-  { id: "karsilama", label: "Karşılama", emoji: "🥂" },
-  { id: "anaKutlama", label: "Ana Kutlama", emoji: "🎉" },
-  { id: "afterParti", label: "After Parti", emoji: "🌙" },
+  { id: "karsilama", label: "Karşılama" },
+  { id: "anaKutlama", label: "Ana Kutlama" },
+  { id: "afterParti", label: "After Parti" },
 ];
 
 const slideVariants = {
@@ -908,7 +806,6 @@ export default function StepEventSections({ data, update, onNext, conceptCovers 
     if (subStep > 0) { setDirection(-1); setSubStep((s) => s - 1); }
   };
 
-  const isLast = subStep === SUB_STEPS.length - 1;
   const hasKarsilamaLiveSelection = sections.karsilama.performanceMode === "live"
     && djs.some((d) => KARSILAMA_LIVE_PERFORMER_TYPES.includes(d.performer_type ?? "") && data.selectedDjIds.includes(d.id));
   const hasAnaKutlamaLiveSelection = sections.anaKutlama.performanceMode === "live"
@@ -919,30 +816,30 @@ export default function StepEventSections({ data, update, onNext, conceptCovers 
     : sections.afterParti.conceptIds.length > 0;
 
   return (
-    <div className="space-y-6">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-1">
-        {SUB_STEPS.map((s, i) => (
-          <div key={s.id} className="flex items-center gap-1">
-            <button
-              onClick={() => { if (i < subStep) { setDirection(-1); setSubStep(i); } }}
-              disabled={i > subStep}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
-                i === subStep ? "bg-foreground text-background"
-                : i < subStep ? "bg-foreground/12 text-foreground cursor-pointer hover:bg-foreground/20"
-                : "text-muted-foreground/40 cursor-default"
-              }`}
-            >
-              <span>{s.emoji}</span><span>{s.label}</span>
-            </button>
-            {i < SUB_STEPS.length - 1 && (
-              <span className={`text-xs ${i < subStep ? "text-foreground/30" : "text-muted-foreground/20"}`}>›</span>
-            )}
-          </div>
-        ))}
-      </div>
+    <div className="space-y-12">
+      {/* Bölümler */}
+      <nav aria-label="Gece bölümleri">
+        <ol className="flex flex-wrap justify-center gap-x-6 border-b border-[#0E0E10]/15">
+          {SUB_STEPS.map((s, i) => (
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => { if (i < subStep) { setDirection(-1); setSubStep(i); } }}
+                disabled={i > subStep}
+                aria-current={i === subStep ? "step" : undefined}
+                className={`-mb-px min-h-11 border-b py-3 transition-colors ${caps} ${
+                  i === subStep ? "border-[#0E0E10] text-[#0E0E10]"
+                  : i < subStep ? "cursor-pointer border-transparent text-[#55555B] hover:text-[#0E0E10]"
+                  : "cursor-default border-transparent text-[#0E0E10]/30"
+                }`}
+              >
+                {s.label}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
-      {/* Panel */}
       <AnimatePresence mode="wait" custom={direction}>
         <motion.div
           key={subStep}
@@ -965,28 +862,22 @@ export default function StepEventSections({ data, update, onNext, conceptCovers 
         </motion.div>
       </AnimatePresence>
 
-      {/* Nav */}
-      <div className="flex items-center gap-3 pt-2">
-        {subStep > 0 && (
-          <button onClick={goBack} className="px-5 py-2.5 rounded-full text-sm text-muted-foreground border border-border hover:border-foreground/40 transition-colors">
-            ← Geri
+      {/* Gezinme */}
+      <div className="flex items-center justify-between gap-4 border-t border-[#0E0E10]/15 pt-6">
+        {subStep > 0 ? (
+          <button type="button" onClick={goBack} className={`text-[#55555B] ${textButton}`}>
+            Geri
           </button>
-        )}
-        <AnimatePresence>
-          <motion.button
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            onClick={advance}
-            className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all ${
-              hasSelection ? "bg-foreground text-background hover:opacity-90" : "bg-foreground/10 text-foreground/50 hover:bg-foreground/15"
-            }`}
-          >
-            {hasSelection ? "Devam" : "Atla"}
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </motion.button>
-        </AnimatePresence>
+        ) : <span />}
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          onClick={advance}
+          className={hasSelection ? primary : secondary}
+        >
+          {hasSelection ? "Devam" : "Atla"}
+        </motion.button>
       </div>
     </div>
   );

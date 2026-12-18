@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { type PlannerData } from "../PlannerStore";
 import { submitInquiry } from "@/app/planla/actions";
+import { field, primary } from "./ui";
 
 type Props = {
   data: PlannerData;
@@ -33,89 +34,87 @@ export default function Step10Contact({ data, update, onSubmit }: Props) {
   };
 
   return (
-    <div className="max-w-lg space-y-6">
-      <div className="bg-[oklch(0.94_0.008_60)] rounded-2xl p-5 text-sm text-muted-foreground leading-relaxed">
+    <div className="mx-auto max-w-2xl space-y-10">
+      <p className="-mt-6 text-center leading-relaxed text-[#55555B] lg:-mt-10">
         Deneyim taslağın hazır. İletişim bilgilerini girerek bize ilet,
         en kısa sürede ulaşalım.
-      </div>
+      </p>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <label className="text-xs text-muted-foreground tracking-wide">İsim</label>
+      <div className="grid gap-10 sm:grid-cols-2">
+        <label className="block text-[#55555B]">
+          İsim
           <input
             type="text"
+            autoComplete="given-name"
             value={data.name}
             onChange={(e) => update({ name: e.target.value })}
             placeholder="Ayşe"
-            className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+            className={field}
           />
-        </div>
-        <div className="space-y-1.5">
-          <label className="text-xs text-muted-foreground tracking-wide">Soyisim</label>
+        </label>
+        <label className="block text-[#55555B]">
+          Soyisim
           <input
             type="text"
+            autoComplete="family-name"
             value={data.surname}
             onChange={(e) => update({ surname: e.target.value })}
             placeholder="Yılmaz"
-            className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+            className={field}
           />
-        </div>
+        </label>
       </div>
 
-      <div className="space-y-1.5">
-        <label className="text-xs text-muted-foreground tracking-wide">E-posta</label>
+      <label className="block text-[#55555B]">
+        E-posta
         <input
           type="email"
+          autoComplete="email"
           value={data.email}
           onChange={(e) => update({ email: e.target.value })}
           placeholder="ayse@example.com"
-          className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+          className={field}
         />
-      </div>
+      </label>
 
-      <div className="space-y-1.5">
-        <label className="text-xs text-muted-foreground tracking-wide">Telefon</label>
+      <label className="block text-[#55555B]">
+        Telefon
         <input
           type="tel"
+          autoComplete="tel"
           value={data.phone}
           onChange={(e) => update({ phone: e.target.value })}
           placeholder="+90 5xx xxx xx xx"
-          className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+          className={field}
         />
-      </div>
+      </label>
 
-      <div className="space-y-1.5">
-        <label className="text-xs text-muted-foreground tracking-wide">
-          Etkinlik Tarihi{" "}
-          <span className="opacity-60">(yaklaşık)</span>
-        </label>
+      <label className="block text-[#55555B]">
+        Etkinlik Tarihi <span className="opacity-60">(yaklaşık)</span>
         <input
           type="date"
           value={data.eventDate}
           onChange={(e) => update({ eventDate: e.target.value })}
-          className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+          className={field}
         />
-      </div>
+      </label>
 
       {error && (
-        <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+        <p role="alert" className="border-l-2 border-[#0E0E10] pl-4">
           {error}
         </p>
       )}
 
       <button
+        type="button"
         onClick={submit}
         disabled={!valid || loading}
-        className={`w-full py-4 rounded-full text-sm font-medium tracking-wide transition-all ${
-          valid && !loading
-            ? "bg-foreground text-background hover:opacity-90"
-            : "bg-muted text-muted-foreground cursor-not-allowed"
-        }`}
+        className={`w-full ${primary}`}
       >
         {loading ? "Gönderiliyor..." : "Deneyim Taslağımı Gönder"}
       </button>
 
-      <p className="text-xs text-muted-foreground text-center">
+      <p className="text-center text-[13px] text-[#55555B]">
         Bilgilerin yalnızca seninle iletişim kurmak için kullanılır.
         Asla üçüncü şahıslarla paylaşılmaz.
       </p>

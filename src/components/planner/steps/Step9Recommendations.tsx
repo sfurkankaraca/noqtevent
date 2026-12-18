@@ -5,6 +5,7 @@ import Image from "next/image";
 import { type PlannerData, MUSIC_CONCEPTS, EVENT_TYPES, PARTNER_SERVICES } from "../PlannerStore";
 import { getEventFlow } from "../eventFlows";
 import { motion } from "framer-motion";
+import { label, primary } from "./ui";
 
 type Dj = {
   id: string; name: string; bio: string | null; performer_type: string | null;
@@ -37,15 +38,12 @@ const PERFORMER_TYPE_LABELS: Record<string, string> = {
   host: "Sunucu / MC", moderator: "Moderatör",
 };
 
-function SocialLink({ href, label }: { href: string; label: string }) {
+const textLink = `inline-flex min-h-11 items-center underline decoration-1 underline-offset-[0.3em] transition-opacity hover:opacity-50 ${label}`;
+
+function SocialLink({ href, label: text }: { href: string; label: string }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-[10px] px-2.5 py-1 rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-colors"
-    >
-      {label}
+    <a href={href} target="_blank" rel="noopener noreferrer" className={textLink}>
+      {text}
     </a>
   );
 }
@@ -101,240 +99,203 @@ export default function Step9Recommendations({ data, onNext, activeSlugs, djs = 
     .filter(Boolean) as string[];
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      {/* Intro */}
+    <div className="space-y-16">
+      {/* Giriş */}
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="text-muted-foreground leading-relaxed"
+        className="mx-auto -mt-6 max-w-[48ch] text-center text-lg leading-relaxed text-[#55555B] lg:-mt-10"
       >
         Cevaplarına göre{" "}
-        <strong className="text-foreground">{eventType?.label || "etkinliğin"}</strong> için
+        <strong className="font-medium text-[#0E0E10]">{eventType?.label || "etkinliğin"}</strong> için
         kişisel bir deneyim paketi hazırladık.
       </motion.p>
 
-      {/* ── DENEYİM AFİŞİ ───────────────────────────────────────────── */}
+      {/* Deneyim afişi */}
       {(displayConcepts.length > 0 || suggestedDjs.length > 0) && (
-        <motion.div
+        <motion.section
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="bg-foreground text-background rounded-3xl overflow-hidden"
+          className="border-y border-[#0E0E10]/15 py-10"
         >
-          {/* Poster header */}
-          <div className="px-6 pt-7 pb-5 text-center border-b border-background/10">
-            <p className="text-[10px] tracking-[0.35em] uppercase text-background/50 mb-3">
+          <div className="text-center">
+            <p className={`text-[#55555B] ${label}`}>
               NOQT · Deneyim Afişi
             </p>
-            <h2
-              className="text-3xl lg:text-4xl leading-tight"
-              style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-            >
+            <h2 className="mt-4 text-[clamp(28px,2.75vw,48px)] leading-[1.2] tracking-[0.03em]">
               {eventType?.label || "Etkinlik"}
             </h2>
-            <div className="flex items-center justify-center gap-2 flex-wrap mt-3 text-xs text-background/60">
-              {data.eventDate && (
-                <span>{new Date(data.eventDate + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</span>
-              )}
-              {(data.venueName || data.venueType) && <><span className="text-background/30">·</span><span>{data.venueName || data.venueType}</span></>}
-              {data.guestCount && <><span className="text-background/30">·</span><span>{data.guestCount} kişi</span></>}
-            </div>
+            <p className="mt-3 text-[#55555B]">
+              {[
+                data.eventDate
+                  ? new Date(data.eventDate + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })
+                  : null,
+                data.venueName || data.venueType || null,
+                data.guestCount ? `${data.guestCount} kişi` : null,
+              ].filter(Boolean).join(" · ")}
+            </p>
           </div>
 
-          {/* Concepts band */}
+          {/* Konseptler */}
           {displayConcepts.length > 0 && (
-            <div className="px-6 pt-5">
-              <p className="text-[10px] tracking-[0.3em] uppercase text-background/40 mb-3 text-center">Konseptler</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div className="mt-12">
+              <p className={`text-[#55555B] ${label}`}>Konseptler</p>
+              <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:gap-x-5">
                 {displayConcepts.map((concept) => {
                   const cover = conceptCovers[concept.id];
                   return (
-                    <div key={concept.id} className="relative aspect-[4/3] rounded-xl overflow-hidden">
+                    <li key={concept.id}>
                       {cover ? (
-                        <Image src={cover} alt={concept.name} fill className="object-cover" unoptimized />
+                        <span className="relative block aspect-[4/5] overflow-hidden bg-[#E7E7E9]">
+                          <Image src={cover} alt="" fill sizes="(min-width: 640px) 240px, 46vw" className="object-cover" />
+                        </span>
                       ) : (
-                        <div className={`w-full h-full ${concept.color}`} />
+                        <span className="flex aspect-[4/5] flex-col justify-end border border-[#0E0E10]/15 p-4">
+                          {concept.musicalDirection.slice(0, 4).map((m) => (
+                            <span key={m} className="block text-[17px] leading-[1.2] text-balance">{m}</span>
+                          ))}
+                        </span>
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                      <div className="absolute bottom-2 left-2.5 right-2.5">
-                        <p className="text-[11px] font-medium text-white leading-tight">{concept.emoji} {concept.name}</p>
-                      </div>
-                    </div>
+                      <span className="mt-3 block text-[17px] leading-tight">{concept.name}</span>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </div>
           )}
 
-          {/* Artists band */}
+          {/* Sanatçılar */}
           {suggestedDjs.length > 0 && (
-            <div className="px-6 pt-5 pb-7">
-              <p className="text-[10px] tracking-[0.3em] uppercase text-background/40 mb-3 text-center">
+            <div className="mt-12">
+              <p className={`text-[#55555B] ${label}`}>
                 {hasPicks ? "Sahnede" : "Önerilen Sanatçılar"}
               </p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:gap-x-5">
                 {suggestedDjs.map((dj) => {
                   const cover = (dj.photos && dj.photos.length > 0 ? dj.photos[0] : dj.photo_url) ?? null;
                   const fp = cover ? (dj.focal_points?.[cover] ?? { x: 50, y: 50 }) : { x: 50, y: 50 };
                   const initials = dj.name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
                   return (
-                    <Link
-                      key={dj.id}
-                      href={`/sanatcilar/${dj.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="relative aspect-[3/4] rounded-xl overflow-hidden group block"
-                    >
-                      {cover ? (
-                        <Image src={cover} alt={dj.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" style={{ objectPosition: `${fp.x}% ${fp.y}%` }} unoptimized />
-                      ) : (
-                        <div className="w-full h-full bg-background/10 flex items-center justify-center">
-                          <span className="text-3xl font-light text-background/40" style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)" }}>{initials}</span>
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                      <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                        <p className="text-xs font-semibold text-white leading-tight">{dj.name}</p>
+                    <li key={dj.id}>
+                      <Link
+                        href={`/sanatcilar/${dj.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block"
+                      >
+                        <span className="relative block aspect-[4/5] overflow-hidden bg-[#E7E7E9]">
+                          {cover ? (
+                            <Image src={cover} alt="" fill sizes="(min-width: 640px) 240px, 46vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" style={{ objectPosition: `${fp.x}% ${fp.y}%` }} />
+                          ) : (
+                            <span className="absolute inset-0 grid place-items-center text-[40px] text-[#0E0E10]/15">{initials}</span>
+                          )}
+                        </span>
+                        <span className="mt-3 block text-[17px] leading-tight">{dj.name}</span>
                         {dj.performer_type && (
-                          <p className="text-[10px] text-white/70 mt-0.5">{PERFORMER_TYPE_LABELS[dj.performer_type] ?? dj.performer_type}</p>
+                          <span className="mt-1 block text-[#55555B]">{PERFORMER_TYPE_LABELS[dj.performer_type] ?? dj.performer_type}</span>
                         )}
-                      </div>
-                      <span className="absolute top-2 right-2 text-[9px] px-2 py-0.5 rounded-full bg-white/90 text-black opacity-0 group-hover:opacity-100 transition-opacity">
-                        Profil →
-                      </span>
-                    </Link>
+                        <span className={`mt-2 block text-[#55555B] underline decoration-1 underline-offset-[0.3em] ${label}`}>Profil</span>
+                      </Link>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </div>
           )}
-        </motion.div>
+        </motion.section>
       )}
 
-      {/* Event Flow Timeline */}
-      <motion.div
+      {/* Etkinlik akışı */}
+      <motion.section
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="bg-card border border-border rounded-2xl p-5"
       >
-        <p className="text-xs text-muted-foreground tracking-[0.2em] uppercase font-medium mb-4">
+        <h2 className={`text-[#55555B] ${label}`}>
           Etkinlik Akışı — {flow.name}
-        </p>
-        <div className="hidden sm:flex items-start gap-0 overflow-x-auto pb-2">
+        </h2>
+        <ol className="mt-5 border-t border-[#0E0E10]/15">
           {flow.slots.map((slot, i) => {
             const concept = MUSIC_CONCEPTS.find((c) => c.id === slot.conceptId);
             return (
-              <div key={i} className="flex items-start flex-shrink-0">
-                <div className="flex flex-col items-center min-w-[100px] max-w-[120px]">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium mb-2 ${concept?.dark ? "bg-foreground text-background" : "bg-foreground/10 text-foreground"}`}>
-                    {i + 1}
-                  </div>
-                  {slot.time && <span className="text-[10px] text-muted-foreground mb-1">{slot.time}</span>}
-                  <span className="text-xs font-medium text-foreground text-center leading-tight mb-1">{slot.label}</span>
-                  <span className="text-[10px] text-muted-foreground text-center leading-tight">{concept?.name}</span>
-                </div>
-                {i < flow.slots.length - 1 && <div className="w-8 h-px bg-border mt-4 flex-shrink-0" />}
-              </div>
+              <li key={i} className="grid grid-cols-[3ch_1fr_auto] items-baseline gap-x-4 border-b border-[#0E0E10]/15 py-4">
+                <span className="tabular-nums text-[#0E0E10]/30">{i + 1}</span>
+                <span className="min-w-0">
+                  <span className="block">{slot.label}</span>
+                  {concept?.name && <span className="mt-0.5 block text-[#55555B]">{concept.name}</span>}
+                </span>
+                <span className="tabular-nums text-[#55555B]">{slot.time}</span>
+              </li>
             );
           })}
-        </div>
-        <div className="sm:hidden space-y-3">
-          {flow.slots.map((slot, i) => {
-            const concept = MUSIC_CONCEPTS.find((c) => c.id === slot.conceptId);
-            return (
-              <div key={i} className="flex items-center gap-3">
-                <div className="w-7 h-7 rounded-full bg-foreground/10 flex items-center justify-center text-xs font-medium text-foreground flex-shrink-0">{i + 1}</div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-foreground">{slot.label}</span>
-                    {slot.time && <span className="text-xs text-muted-foreground">{slot.time}</span>}
-                  </div>
-                  <span className="text-xs text-muted-foreground">{concept?.name}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </motion.div>
+        </ol>
+      </motion.section>
 
-      {/* Mekan Önerileri */}
+      {/* Mekan önerileri */}
       {suggestedVenues.length > 0 && (
-        <motion.div
+        <motion.section
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
-          className="bg-card border border-border rounded-2xl p-5"
         >
-          <p className="text-xs text-muted-foreground tracking-[0.2em] uppercase font-medium mb-4">
+          <h2 className={`text-[#55555B] ${label}`}>
             Önerilen Mekanlar
-          </p>
-          <div className="space-y-4">
+          </h2>
+          <ul className="mt-5 border-t border-[#0E0E10]/15">
             {suggestedVenues.map((venue) => {
               const cover = venue.photos?.[0] ?? venue.logo_url;
               return (
-                <div key={venue.id} className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-secondary flex-shrink-0">
-                    {cover ? (
-                      <Image src={cover} alt={venue.business_name} width={48} height={48} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">🏛️</div>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-semibold text-foreground">{venue.business_name}</p>
-                      {venue.city && <span className="text-[10px] text-muted-foreground">📍 {venue.city}</span>}
-                    </div>
+                <li key={venue.id} className="flex items-start gap-4 border-b border-[#0E0E10]/15 py-5">
+                  <span className="relative block size-16 shrink-0 overflow-hidden bg-[#E7E7E9]">
+                    {cover && <Image src={cover} alt="" fill sizes="64px" className="object-cover" />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[17px] leading-tight">{venue.business_name}</p>
+                    {venue.city && <p className="mt-1 text-[#55555B]">{venue.city}</p>}
                     {venue.description && (
-                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{venue.description}</p>
+                      <p className="mt-1 line-clamp-2 text-[#55555B]">{venue.description}</p>
                     )}
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      <Link
-                        href={`/ortaklar/${venue.id}`}
-                        className="text-[10px] px-2.5 py-1 rounded-full bg-foreground text-background hover:opacity-90 transition-opacity"
-                      >
-                        Detay →
+                    <div className="mt-1 flex flex-wrap gap-x-6">
+                      <Link href={`/ortaklar/${venue.id}`} className={textLink}>
+                        Detay
                       </Link>
                       {venue.instagram_url && <SocialLink href={venue.instagram_url} label="Instagram" />}
                       {venue.website_url && <SocialLink href={venue.website_url} label="Web" />}
                     </div>
                   </div>
-                </div>
+                </li>
               );
             })}
-          </div>
-        </motion.div>
+          </ul>
+        </motion.section>
       )}
 
       {/* Hizmet listesi */}
       {selectedServiceLabels.length > 0 && (
-        <motion.div
+        <motion.section
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="bg-card border border-border rounded-2xl p-5"
         >
-          <p className="text-xs text-muted-foreground tracking-[0.2em] uppercase font-medium mb-3">İstek Listesi</p>
-          <div className="flex flex-wrap gap-2">
-            {selectedServiceLabels.map((label) => (
-              <span key={label} className="text-xs px-3 py-1.5 bg-secondary rounded-full text-foreground">{label}</span>
+          <h2 className={`text-[#55555B] ${label}`}>İstek Listesi</h2>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {selectedServiceLabels.map((l) => (
+              <li key={l} className="border border-[#0E0E10]/15 px-3 py-2">{l}</li>
             ))}
-          </div>
-        </motion.div>
+          </ul>
+        </motion.section>
       )}
 
       <motion.button
+        type="button"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
         onClick={onNext}
-        className="inline-flex items-center gap-2 bg-foreground text-background px-7 py-3.5 rounded-full text-sm font-medium tracking-wide hover:opacity-90 transition-opacity"
+        className={`w-full ${primary}`}
       >
         Teklif Al
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
       </motion.button>
     </div>
   );

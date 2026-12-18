@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { trackEvent } from "@/lib/analytics";
 import { EVENT_TYPES } from "@/components/planner/PlannerStore";
 import {
@@ -27,6 +27,18 @@ const STEP_TITLES = [
 
 type MonthOption = { id: string; label: string };
 
+// Vitrin dili: köşesiz, gölgesiz; seçim siyah dolgu, alanlar alt çizgili
+const smallCaps = "text-[13px] font-medium uppercase tracking-[0.03em]";
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E0E10]";
+const chip = `min-h-11 cursor-pointer border px-4 py-2.5 text-left text-[15px] transition-colors ${focusRing}`;
+const chipOn = "border-[#0E0E10] bg-[#0E0E10] text-[#FAFAFB]";
+const chipOff = "border-[#0E0E10]/20 text-[#0E0E10] hover:border-[#0E0E10]/60";
+const inputCls =
+  "mt-2 w-full rounded-none border-0 border-b border-[#0E0E10]/25 bg-transparent px-0 py-3 text-base text-[#0E0E10] placeholder:text-[#0E0E10]/35 transition-colors focus:border-[#0E0E10] focus:outline-none focus:ring-0";
+const fieldLabel = `block ${smallCaps} text-[#55555B]`;
+const primaryBtn = `w-full cursor-pointer bg-[#0E0E10] py-4 text-[15px] text-[#FAFAFB] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-25 ${focusRing}`;
+const ease = [0.645, 0.045, 0.355, 1] as const;
+
 function ChipGroup<T extends { id: string; label: string }>({
   label,
   options,
@@ -39,27 +51,44 @@ function ChipGroup<T extends { id: string; label: string }>({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="space-y-2.5">
-      <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground font-medium">{label}</p>
-      <div className="flex flex-wrap gap-2">
+    <fieldset>
+      <legend className={`${smallCaps} text-[#55555B]`}>{label}</legend>
+      <div className="mt-3 flex flex-wrap gap-2">
         {options.map((opt) => {
           const selected = value === opt.id;
           return (
             <button
               key={opt.id}
+              type="button"
+              aria-pressed={selected}
               onClick={() => onSelect(opt.id)}
-              className={`px-4 py-2.5 rounded-full border-2 text-sm transition-all duration-200 hover:border-foreground/40 ${
-                selected
-                  ? "border-foreground bg-foreground text-background font-medium"
-                  : "border-border bg-card text-foreground"
-              }`}
+              className={`${chip} ${selected ? chipOn : chipOff}`}
             >
               {opt.label}
             </button>
           );
         })}
       </div>
-    </div>
+    </fieldset>
+  );
+}
+
+/** Yükleme göstergesi: tek ince çizgi, renk yok. */
+function LoadingLine() {
+  const reduce = useReducedMotion();
+  return (
+    <span aria-hidden className="block h-px w-full overflow-hidden bg-[#0E0E10]/10">
+      {reduce ? (
+        <span className="block h-full w-1/3 bg-[#0E0E10]" />
+      ) : (
+        <motion.span
+          className="block h-full w-1/3 bg-[#0E0E10]"
+          initial={{ x: "-100%" }}
+          animate={{ x: "300%" }}
+          transition={{ duration: 1.4, repeat: Infinity, ease }}
+        />
+      )}
+    </span>
   );
 }
 
@@ -163,88 +192,84 @@ export default function ConciergeWizard({ monthOptions }: { monthOptions: MonthO
     center: { opacity: 1, x: 0 },
   };
 
+  const errorBox = error && (
+    <p role="alert" className="border-l-2 border-[#0E0E10] pl-3 text-[15px] leading-relaxed">{error}</p>
+  );
+
   if (submitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-6 bg-[oklch(0.975_0.006_80)]">
-        <motion.div initial={{ opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} className="text-center max-w-md">
-          <div className="text-5xl mb-6">✨</div>
-          <h2
-            className="text-3xl text-foreground"
-            style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-          >
+      <main className="flex min-h-dvh items-center justify-center px-5 pt-28 pb-24">
+        <motion.div
+          role="status"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease }}
+          className="w-full max-w-lg text-center"
+        >
+          <p className={`${smallCaps} text-[#55555B]`}>AI ile Planla</p>
+          <h2 className="mt-5 text-[clamp(28px,2.75vw,48px)] leading-[1.2] text-balance">
             Harika, {contact.name}!
           </h2>
-          <p className="text-muted-foreground mt-4 leading-relaxed">
+          <p className="mt-6 leading-relaxed text-[#55555B]">
             Deneyim taslağın bize ulaştı. En kısa sürede seninle iletişime geçip
             detayları birlikte netleştireceğiz.
           </p>
           {availabilityWarning && (
-            <div className="mt-5 bg-[oklch(0.94_0.03_60)] border border-[oklch(0.85_0.06_60)] rounded-2xl px-5 py-4 text-sm text-[oklch(0.4_0.05_60)] leading-relaxed">
+            <p className="mt-8 border-y border-[#0E0E10]/15 py-5 text-left leading-relaxed">
               Belirttiğin tarihte müsaitliğimiz sınırlı görünüyor. Sana en kısa sürede
               ulaşıp alternatif seçenekleri birlikte değerlendireceğiz.
-            </div>
+            </p>
           )}
-          <p className="text-sm text-muted-foreground mt-4">{contact.email} adresine bir özet gönderdik.</p>
+          <p className="mt-6 text-[15px] break-words text-[#55555B]">{contact.email} adresine bir özet gönderdik.</p>
         </motion.div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[oklch(0.975_0.006_80)] flex flex-col">
-      {/* Progress bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-border">
-        <motion.div
-          className="h-full bg-foreground"
-          animate={{ width: `${((step - 1) / (TOTAL_STEPS - 1)) * 100}%` }}
-          transition={{ duration: 0.4, ease: "easeInOut" }}
-        />
-      </div>
-
-      {/* Header */}
-      <div className="pt-8 pb-6 px-6 lg:px-8 flex items-center justify-between max-w-3xl mx-auto w-full">
-        <button
-          onClick={() => goTo(Math.max(step - 1, 1))}
-          className={`text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 ${
-            step === 1 || loading ? "invisible" : ""
-          }`}
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M13 8H3M7 12l-4-4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Geri
-        </button>
-        <div className="flex items-center gap-4">
-          <span className="text-xs text-muted-foreground tracking-[0.2em]">
+    <main className="px-5 pt-24 pb-24 lg:px-[8vw] lg:pt-32">
+      <div className="mx-auto w-full max-w-3xl">
+        {/* Gezinme + ilerleme */}
+        <div className={`flex items-center justify-between gap-4 ${smallCaps}`}>
+          <button
+            type="button"
+            onClick={() => goTo(Math.max(step - 1, 1))}
+            className={`min-h-11 cursor-pointer uppercase transition-opacity hover:opacity-50 ${focusRing} ${
+              step === 1 || loading ? "invisible" : ""
+            }`}
+          >
+            Geri
+          </button>
+          <span className="tabular-nums text-[#55555B]">
             {step} / {TOTAL_STEPS}
           </span>
-          <Link
-            href="/planla"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-4 decoration-border"
-          >
+          <Link href="/planla" className={`flex min-h-11 items-center uppercase transition-opacity hover:opacity-50 ${focusRing}`}>
             Klasik planlayıcı
           </Link>
         </div>
-      </div>
+        <div className="h-px bg-[#0E0E10]/15">
+          <motion.div
+            className="h-full bg-[#0E0E10]"
+            animate={{ width: `${((step - 1) / (TOTAL_STEPS - 1)) * 100}%` }}
+            transition={{ duration: 0.5, ease }}
+          />
+        </div>
 
-      {/* Step content */}
-      <div className="flex-1 flex flex-col max-w-3xl mx-auto w-full px-6 lg:px-8 pb-12">
         <motion.p
           key={`label-${step}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="text-xs tracking-[0.25em] uppercase text-muted-foreground font-medium mb-4"
+          className={`mt-16 text-center ${smallCaps} text-[#55555B] lg:mt-20`}
         >
-          ✨ AI ile Planla
+          AI ile Planla
         </motion.p>
 
         <motion.h1
           key={`title-${step}`}
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="text-3xl lg:text-4xl text-foreground mb-10"
-          style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
+          transition={{ duration: 0.5, ease }}
+          className="mx-auto mt-5 max-w-[22ch] text-center text-[clamp(28px,2.75vw,48px)] leading-[1.2] tracking-[0.03em] text-balance"
         >
           {STEP_TITLES[step - 1]}
         </motion.h1>
@@ -255,303 +280,287 @@ export default function ConciergeWizard({ monthOptions }: { monthOptions: MonthO
           variants={variants}
           initial="enter"
           animate="center"
-          transition={{ duration: 0.3, ease: "easeInOut" }}
-          className="flex-1"
+          transition={{ duration: 0.35, ease }}
+          className="mt-12 lg:mt-16"
         >
             {/* ── 1: Etkinlik türü ── */}
             {step === 1 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {EVENT_TYPES.map((type) => {
                   const selected = input.eventType === type.id;
                   return (
                     <button
                       key={type.id}
+                      type="button"
+                      aria-pressed={selected}
                       onClick={() => {
                         update({ eventType: type.id });
                         setTimeout(() => goTo(2), 200);
                       }}
-                      className={`flex flex-col items-start gap-3 p-5 rounded-2xl border-2 text-left transition-all duration-200 hover:border-foreground/40 ${
-                        selected
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-card text-foreground"
+                      className={`flex min-h-24 items-end border p-4 text-left text-[15px] leading-snug transition-colors lg:min-h-28 lg:text-base ${focusRing} ${
+                        selected ? chipOn : chipOff
                       }`}
                     >
-                      <span className="text-2xl">{type.emoji}</span>
-                      <span className="flex-1 text-sm font-medium leading-snug">{type.label}</span>
+                      {type.label}
                     </button>
                   );
                 })}
               </div>
             )}
 
-            {/* ── 2: Detay chip'leri ── */}
+            {/* ── 2: Detay seçimleri ── */}
             {step === 2 && (
-              <div className="space-y-8 max-w-2xl">
+              <div className="mx-auto max-w-2xl space-y-10">
                 <ChipGroup label="Hangi ay?" options={monthOptions} value={input.month} onSelect={(id) => update({ month: id })} />
                 <ChipGroup label="Kaç misafir?" options={GUEST_RANGES} value={input.guestRange} onSelect={(id) => update({ guestRange: id })} />
-                <div className="space-y-2.5">
-                  <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground font-medium">Nerede?</p>
-                  <select
-                    value={input.city}
-                    onChange={(e) => update({ city: e.target.value })}
-                    className="w-full max-w-xs px-4 py-3 rounded-xl border-2 border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
-                  >
-                    <option value="" disabled>Şehir seç</option>
-                    {CITIES.map((c) => (
-                      <option key={c.id} value={c.id}>{c.label}</option>
-                    ))}
-                  </select>
-                </div>
+                <label className="block max-w-xs">
+                  <span className={fieldLabel}>Nerede?</span>
+                  <span className="relative block">
+                    <select
+                      value={input.city}
+                      onChange={(e) => update({ city: e.target.value })}
+                      className={`${inputCls} cursor-pointer appearance-none pr-6`}
+                    >
+                      <option value="" disabled>Şehir seç</option>
+                      {CITIES.map((c) => (
+                        <option key={c.id} value={c.id}>{c.label}</option>
+                      ))}
+                    </select>
+                    <svg
+                      aria-hidden
+                      className="pointer-events-none absolute right-0 top-1/2 mt-1 -translate-y-1/2"
+                      width="14" height="14" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </span>
+                </label>
                 <ChipGroup label="Mekan durumu" options={VENUE_STATUS} value={input.venueStatus} onSelect={(id) => update({ venueStatus: id })} />
                 <ChipGroup label="Bütçe yaklaşımı" options={BUDGET_LEVELS} value={input.budgetLevel} onSelect={(id) => update({ budgetLevel: id })} />
 
                 <button
+                  type="button"
                   onClick={() => detailsComplete && goTo(3)}
                   disabled={!detailsComplete}
-                  className={`inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-medium tracking-wide transition-all ${
-                    detailsComplete
-                      ? "bg-foreground text-background hover:opacity-90"
-                      : "bg-muted text-muted-foreground cursor-not-allowed"
-                  }`}
+                  className={primaryBtn}
                 >
                   Devam
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
                 </button>
               </div>
             )}
 
             {/* ── 3: Serbest metin + AI ── */}
             {step === 3 && (
-              <div className="space-y-6 max-w-2xl">
-                <p className="text-muted-foreground leading-relaxed">
+              <div className="mx-auto max-w-2xl space-y-6">
+                <p className="leading-relaxed text-[#55555B]">
                   Nasıl bir atmosfer ve deneyim hayal ediyorsun? Müzik zevkin, örnek aldığın
                   bir etkinlik, olmazsa olmazların… Ne kadar anlatırsan öneri o kadar isabetli olur.
                 </p>
-                <textarea
-                  value={input.freeText}
-                  onChange={(e) => update({ freeText: e.target.value.slice(0, 600) })}
-                  placeholder="Örn: Gün batımında açık havada başlayan, kokteyl saatinde soft house çalan, gece ilerledikçe enerjisi yükselen bir düğün hayal ediyoruz…"
-                  rows={6}
-                  disabled={loading}
-                  className="w-full px-5 py-4 rounded-2xl border border-border bg-card text-foreground text-sm leading-relaxed focus:outline-none focus:border-foreground/40 transition-colors resize-none"
-                />
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">{input.freeText.length} / 600</span>
+                <label className="block">
+                  <span className="sr-only">Hayalindeki atmosfer</span>
+                  <textarea
+                    value={input.freeText}
+                    onChange={(e) => update({ freeText: e.target.value.slice(0, 600) })}
+                    placeholder="Örn: Gün batımında açık havada başlayan, kokteyl saatinde soft house çalan, gece ilerledikçe enerjisi yükselen bir düğün hayal ediyoruz…"
+                    rows={6}
+                    disabled={loading}
+                    className="w-full resize-none rounded-none border border-[#0E0E10]/25 bg-transparent px-4 py-4 text-base leading-relaxed text-[#0E0E10] placeholder:text-[#0E0E10]/35 transition-colors focus:border-[#0E0E10] focus:outline-none disabled:opacity-50"
+                  />
+                </label>
+                <div className="flex items-center justify-between gap-4 text-[13px] text-[#55555B]">
+                  <span className="tabular-nums">{input.freeText.length} / 600</span>
                   {input.freeText.trim().length > 0 && input.freeText.trim().length < 10 && (
-                    <span className="text-xs text-muted-foreground">Biraz daha detay ekle</span>
+                    <span>Biraz daha detay ekle</span>
                   )}
                 </div>
 
-                {error && (
-                  <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>
-                )}
+                {errorBox}
 
-                <button
-                  onClick={generate}
-                  disabled={input.freeText.trim().length < 10 || loading}
-                  className={`inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-medium tracking-wide transition-all ${
-                    input.freeText.trim().length >= 10 && !loading
-                      ? "bg-foreground text-background hover:opacity-90"
-                      : "bg-muted text-muted-foreground cursor-not-allowed"
-                  }`}
-                >
-                  {loading ? (
-                    <>
-                      <motion.span
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
-                        className="inline-block"
-                      >
-                        ✨
-                      </motion.span>
-                      Deneyimin hazırlanıyor…
-                    </>
-                  ) : (
-                    <>✨ Deneyimimi Oluştur</>
-                  )}
-                </button>
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={generate}
+                    disabled={input.freeText.trim().length < 10 || loading}
+                    aria-busy={loading}
+                    className={primaryBtn}
+                  >
+                    {loading ? "Deneyimin hazırlanıyor…" : "Deneyimimi Oluştur"}
+                  </button>
+                  {loading && <LoadingLine />}
+                </div>
               </div>
             )}
 
             {/* ── 4: Sonuç ── */}
             {step === 4 && result && (
-              <div className="space-y-6 max-w-2xl">
+              <div className="mx-auto max-w-2xl space-y-14">
                 {/* Kişisel anlatı */}
-                <motion.div
+                <motion.section
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-foreground text-background rounded-3xl px-6 py-7"
+                  transition={{ duration: 0.5, ease }}
+                  className="border-t border-[#0E0E10]/15 pt-6"
                 >
-                  <p className="text-[10px] tracking-[0.35em] uppercase text-background/50 mb-3">
-                    NOQT · Sana Özel
-                  </p>
-                  <p
-                    className="text-lg leading-relaxed"
-                    style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-                  >
-                    {result.narrative}
-                  </p>
-                </motion.div>
+                  <p className={`${smallCaps} text-[#55555B]`}>NOQT · Sana Özel</p>
+                  <p className="mt-4 text-[clamp(20px,1.7vw,28px)] leading-[1.45]">{result.narrative}</p>
+                </motion.section>
 
                 {/* Örnek konseptler — founder kararı: öneri değil örnek olarak sunulur */}
                 {result.concepts.length > 0 && (
-                  <motion.div
+                  <motion.section
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="bg-card border border-border rounded-2xl p-5"
+                    transition={{ duration: 0.5, ease, delay: 0.1 }}
+                    className="border-t border-[#0E0E10]/15 pt-6"
                   >
-                    <p className="text-xs text-muted-foreground tracking-[0.2em] uppercase font-medium mb-4">
-                      Sana Uygun Örnek Konseptler
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <p className={`${smallCaps} text-[#55555B]`}>Sana Uygun Örnek Konseptler</p>
+                    <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3">
                       {result.concepts.map((c) => (
-                        <div key={c.id} className="relative aspect-[4/3] rounded-xl overflow-hidden">
+                        <li key={c.id}>
                           {c.cover ? (
-                            <Image src={c.cover} alt={c.name} fill className="object-cover" unoptimized />
+                            <span className="relative block aspect-[4/5] overflow-hidden bg-[#E7E7E9]">
+                              <Image src={c.cover} alt={c.name} fill sizes="(min-width: 640px) 220px, 46vw" className="object-cover" unoptimized />
+                            </span>
                           ) : (
-                            <div className={`w-full h-full ${c.color}`} />
+                            // Kapağı olmayan konsept: aynı oranda yalın metin kartı
+                            <span className="flex aspect-[4/5] items-end border border-[#0E0E10]/15 p-4">
+                              <span className="text-[clamp(18px,1.6vw,24px)] leading-[1.15] text-balance">{c.name}</span>
+                            </span>
                           )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                          <div className="absolute bottom-2 left-2.5 right-2.5">
-                            <p className="text-[11px] font-medium text-white leading-tight">
-                              {c.emoji} {c.name}
-                            </p>
-                          </div>
-                        </div>
+                          <span className="mt-3 block text-[15px] leading-tight">{c.name}</span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                     <Link
                       href="/konseptler"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block mt-4 text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-4 decoration-border"
+                      className={`mt-6 inline-flex min-h-11 items-center underline decoration-1 underline-offset-[6px] transition-opacity hover:opacity-50 ${focusRing}`}
                     >
                       Tüm konseptlerimizi incele →
                     </Link>
-                  </motion.div>
+                  </motion.section>
                 )}
 
                 {/* Hizmet özeti */}
                 {result.serviceLabels.length > 0 && (
-                  <motion.div
+                  <motion.section
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                    className="bg-card border border-border rounded-2xl p-5"
+                    transition={{ duration: 0.5, ease, delay: 0.2 }}
+                    className="border-t border-[#0E0E10]/15 pt-6"
                   >
-                    <p className="text-xs text-muted-foreground tracking-[0.2em] uppercase font-medium mb-3">
-                      İstek Listesi
-                    </p>
-                    <div className="flex flex-wrap gap-2">
+                    <p className={`${smallCaps} text-[#55555B]`}>İstek Listesi</p>
+                    <ul className="mt-4 flex flex-wrap gap-2">
                       {result.serviceLabels.map((label) => (
-                        <span key={label} className="text-xs px-3 py-1.5 bg-secondary rounded-full text-foreground">
+                        <li key={label} className="border border-[#0E0E10]/20 px-3 py-1.5 text-[14px]">
                           {label}
-                        </span>
+                        </li>
                       ))}
-                    </div>
-                  </motion.div>
+                    </ul>
+                  </motion.section>
                 )}
 
                 <motion.button
+                  type="button"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 0.5 }}
+                  transition={{ delay: 0.3 }}
                   onClick={() => goTo(5)}
-                  className="inline-flex items-center gap-2 bg-foreground text-background px-7 py-3.5 rounded-full text-sm font-medium tracking-wide hover:opacity-90 transition-opacity"
+                  className={primaryBtn}
                 >
                   Teklif Al
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
                 </motion.button>
               </div>
             )}
 
             {/* ── 5: İletişim ── */}
             {step === 5 && (
-              <div className="max-w-lg space-y-6">
-                <div className="bg-[oklch(0.94_0.008_60)] rounded-2xl p-5 text-sm text-muted-foreground leading-relaxed">
+              <div className="mx-auto max-w-lg space-y-8">
+                <p className="text-center leading-relaxed text-[#55555B]">
                   Deneyim taslağın hazır. İletişim bilgilerini girerek bize ilet, en kısa
                   sürede ulaşalım.
-                </div>
+                </p>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs text-muted-foreground tracking-wide">İsim</label>
+                <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-4">
+                  <label className="block">
+                    <span className={fieldLabel}>İsim</span>
                     <input
                       type="text"
+                      autoComplete="given-name"
                       value={contact.name}
                       onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))}
                       placeholder="Ayşe"
-                      className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+                      className={inputCls}
                     />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs text-muted-foreground tracking-wide">Soyisim</label>
+                  </label>
+                  <label className="block">
+                    <span className={fieldLabel}>Soyisim</span>
                     <input
                       type="text"
+                      autoComplete="family-name"
                       value={contact.surname}
                       onChange={(e) => setContact((c) => ({ ...c, surname: e.target.value }))}
                       placeholder="Yılmaz"
-                      className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+                      className={inputCls}
                     />
-                  </div>
+                  </label>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs text-muted-foreground tracking-wide">E-posta</label>
+                <label className="block">
+                  <span className={fieldLabel}>E-posta</span>
                   <input
                     type="email"
+                    autoComplete="email"
                     value={contact.email}
                     onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))}
                     placeholder="ayse@example.com"
-                    className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+                    className={inputCls}
                   />
-                </div>
+                </label>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs text-muted-foreground tracking-wide">Telefon</label>
+                <label className="block">
+                  <span className={fieldLabel}>Telefon</span>
                   <input
                     type="tel"
+                    autoComplete="tel"
                     value={contact.phone}
                     onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
                     placeholder="+90 5xx xxx xx xx"
-                    className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+                    className={inputCls}
                   />
-                </div>
+                </label>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs text-muted-foreground tracking-wide">
-                    Etkinlik Tarihi <span className="opacity-60">(netleştiyse)</span>
-                  </label>
+                <label className="block">
+                  <span className={fieldLabel}>
+                    Etkinlik Tarihi{" "}
+                    <span className="font-normal normal-case tracking-normal text-[#66666C]">(netleştiyse)</span>
+                  </span>
                   <input
                     type="date"
                     value={contact.eventDate}
                     onChange={(e) => setContact((c) => ({ ...c, eventDate: e.target.value }))}
-                    className="w-full px-4 py-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:border-foreground/40 transition-colors"
+                    className={`${inputCls} min-h-12`}
                   />
+                </label>
+
+                {errorBox}
+
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={submit}
+                    disabled={!contactValid || submitting}
+                    aria-busy={submitting}
+                    className={primaryBtn}
+                  >
+                    {submitting ? "Gönderiliyor..." : "Deneyim Taslağımı Gönder"}
+                  </button>
+                  {submitting && <LoadingLine />}
                 </div>
 
-                {error && (
-                  <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>
-                )}
-
-                <button
-                  onClick={submit}
-                  disabled={!contactValid || submitting}
-                  className={`w-full py-4 rounded-full text-sm font-medium tracking-wide transition-all ${
-                    contactValid && !submitting
-                      ? "bg-foreground text-background hover:opacity-90"
-                      : "bg-muted text-muted-foreground cursor-not-allowed"
-                  }`}
-                >
-                  {submitting ? "Gönderiliyor..." : "Deneyim Taslağımı Gönder"}
-                </button>
-
-                <p className="text-xs text-muted-foreground text-center">
+                <p className="text-center text-[13px] leading-relaxed text-[#55555B]">
                   Bilgilerin yalnızca seninle iletişim kurmak için kullanılır. Asla üçüncü
                   şahıslarla paylaşılmaz.
                 </p>
@@ -559,6 +568,6 @@ export default function ConciergeWizard({ monthOptions }: { monthOptions: MonthO
             )}
         </motion.div>
       </div>
-    </div>
+    </main>
   );
 }
