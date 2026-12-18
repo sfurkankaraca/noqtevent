@@ -1,8 +1,13 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Navigation from "@/components/layout/Navigation";
-import Footer from "@/components/layout/Footer";
+import Image from "next/image";
+import VitrinHeader from "@/components/vitrin/VitrinHeader";
+import VitrinFooter from "@/components/vitrin/VitrinFooter";
+import VitrinPage from "@/components/vitrin/VitrinPage";
+import Cover, { coverName } from "@/components/vitrin/Cover";
+import Words from "@/components/vitrin/Words";
+import { EVENT_IMAGES, SCOPE, imgPos } from "@/lib/vitrin";
 import { EVENT_PAGES, getEventPage } from "@/lib/eventPages";
 import { safeJsonLd } from "@/lib/jsonLd"; // Bulgu 9: </script> kaçışı
 
@@ -80,159 +85,74 @@ export default async function EventLandingPage({ params }: Props) {
     ],
   };
 
+  const [cover, second] = EVENT_IMAGES[page.slug] ?? ["/vitrin/s-sofra.jpg", "/vitrin/s-mum.jpg"];
+  const title = page.title.split(" / ")[0];
+  const label = "text-[13px] font-medium uppercase tracking-[0.03em]";
+
   return (
-    <>
+    <VitrinPage className="vt-event">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(serviceSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }} />
-      <Navigation />
-      <main className="pt-20">
-        {/* Hero */}
-        <section className="py-24 lg:py-36 bg-[oklch(0.975_0.006_80)]">
-          <div className="max-w-5xl mx-auto px-6 lg:px-8">
-            <div className="max-w-3xl">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="h-px w-10 bg-foreground/30" />
-                <span className="text-xs tracking-[0.25em] uppercase text-muted-foreground font-medium">
-                  {page.hero.eyebrow}
-                </span>
-              </div>
-              <div className="text-6xl mb-6">{page.emoji}</div>
-              <h1
-                className="text-4xl lg:text-6xl text-foreground leading-tight"
-                style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-              >
-                {page.hero.headline}
-              </h1>
-              <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-2xl">
-                {page.hero.sub}
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 mt-10">
-                <Link
-                  href="/planla"
-                  className="inline-flex items-center gap-2 bg-foreground text-background px-7 py-4 rounded-full text-sm font-medium tracking-wide hover:opacity-90 transition-opacity"
-                >
-                  Ücretsiz Teklif Al →
-                </Link>
-                <Link
-                  href="/iletisim"
-                  className="inline-flex items-center gap-2 border border-border text-foreground px-7 py-4 rounded-full text-sm font-medium tracking-wide hover:bg-accent transition-colors"
-                >
-                  Bize Ulaşın
-                </Link>
-              </div>
-            </div>
+      <VitrinHeader />
+      <main className="px-5 pt-36 lg:px-[8vw] lg:pt-44">
+        <div className="text-center">
+          <h1>
+            <span lang={page.slug === "morning-party" ? "en" : undefined} className="block text-[clamp(32px,3.7vw,64px)] leading-[1.1] font-semibold tracking-normal text-balance uppercase"><Words>{title}</Words></span>
+            <span className="mx-auto mt-3 block max-w-[32ch] text-[clamp(19px,2vw,34px)] leading-[1.3] text-balance"><Words from={title.split(" ").length + 1}>{page.hero.headline}</Words></span>
+          </h1>
+          <ul aria-label="Şehirler" className="vt-fade mt-8 flex justify-center gap-1 text-[13px]">
+            {["Kayseri", "Nevşehir", "Kapadokya"].map((c) => <li key={c} className="border border-[#0E0E10]/60 px-2 py-1">{c}</li>)}
+          </ul>
+        </div>
+
+        <figure className="mt-14 lg:mt-20">
+          <Cover name={coverName(`/etkinlikler/${page.slug}`)}><div className="relative aspect-[4/3] bg-[#E7E7E9] lg:aspect-[16/9]">
+            <Image src={cover} alt="" style={{ objectPosition: imgPos(cover) }} fill preload sizes="(min-width: 1024px) 84vw, 100vw" className="object-cover" />
+          </div></Cover>
+          <figcaption className="mt-3 text-[13px] text-[#66666C]">Temsili görsel</figcaption>
+        </figure>
+
+        <p className="vt-rise mt-20 max-w-[34ch] text-[clamp(20px,1.7vw,28px)] leading-[1.45] lg:mt-28">{page.about.body}</p>
+
+        <div className="vt-rise relative mt-20 ml-auto aspect-[4/3] bg-[#E7E7E9] lg:w-[63%]">
+          <Image src={second} alt="" style={{ objectPosition: imgPos(second) }} fill sizes="(min-width: 1024px) 53vw, 100vw" className="object-cover" />
+        </div>
+
+        <section className="vt-rise mt-24 grid gap-10 lg:mt-36 lg:grid-cols-[1fr_2fr]">
+          <h2 className="text-[28px] leading-tight">Ne yapıyoruz</h2>
+          <ul className="border-t border-[#0E0E10]/15 text-[clamp(20px,1.7vw,28px)]">
+            {SCOPE.map((t) => (
+              <li key={t} className="border-b border-[#0E0E10]/15 py-4">{t}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="vt-rise mt-24 grid gap-10 lg:mt-36 lg:grid-cols-[1fr_2fr]">
+          <h2 className="text-[28px] leading-tight">Sık sorulanlar</h2>
+          <div className="border-t border-[#0E0E10]/15">
+            {page.faq.map((f) => (
+              <details key={f.q} className="group border-b border-[#0E0E10]/15">
+                <summary className="flex cursor-pointer list-none justify-between gap-6 py-5 text-lg [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span aria-hidden className="transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="max-w-[65ch] pb-6 leading-relaxed text-[#55555B]">{f.a}</p>
+              </details>
+            ))}
           </div>
         </section>
 
-        {/* About */}
-        <section className="py-20 bg-background">
-          <div className="max-w-5xl mx-auto px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-              <div>
-                <h2
-                  className="text-3xl lg:text-4xl text-foreground leading-tight"
-                  style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-                >
-                  {page.about.heading}
-                </h2>
-              </div>
-              <div>
-                <p className="text-muted-foreground leading-relaxed text-lg">
-                  {page.about.body}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Features */}
-        <section className="py-20 bg-[oklch(0.975_0.006_80)]">
-          <div className="max-w-5xl mx-auto px-6 lg:px-8">
-            <h2
-              className="text-2xl text-foreground mb-12"
-              style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-            >
-              Ne sunuyoruz?
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {page.features.map((f) => (
-                <div
-                  key={f.title}
-                  className="bg-background rounded-2xl border border-border p-6 space-y-3"
-                >
-                  <span className="text-2xl">{f.icon}</span>
-                  <h3 className="font-medium text-foreground">{f.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section className="py-20 bg-background">
-          <div className="max-w-3xl mx-auto px-6 lg:px-8">
-            <h2
-              className="text-2xl text-foreground mb-10"
-              style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-            >
-              Sık sorulan sorular
-            </h2>
-            <div className="space-y-6">
-              {page.faq.map((item) => (
-                <div key={item.q} className="border-b border-border pb-6">
-                  <h3 className="font-medium text-foreground mb-2">{item.q}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{item.a}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="py-24 bg-foreground text-background">
-          <div className="max-w-3xl mx-auto px-6 lg:px-8 text-center">
-            <h2
-              className="text-3xl lg:text-4xl text-background leading-tight mb-6"
-              style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-            >
-              {page.title} için teklif alın.
-            </h2>
-            <p className="text-background/70 mb-10 leading-relaxed">
-              Planla aracımızla 3 dakikada taslak oluşturun — size özel fiyat ve program teklifimizi hızlıca iletiyoruz.
-            </p>
-            <Link
-              href="/planla"
-              className="inline-flex items-center gap-2 bg-background text-foreground px-8 py-4 rounded-full text-sm font-medium tracking-wide hover:opacity-90 transition-opacity"
-            >
-              Deneyimini Planla →
-            </Link>
-          </div>
-        </section>
-
-        {/* Other event types */}
-        <section className="py-20 bg-background">
-          <div className="max-w-5xl mx-auto px-6 lg:px-8">
-            <h2 className="text-sm font-medium text-muted-foreground tracking-widest uppercase mb-8">
-              Diğer etkinlik türleri
-            </h2>
-            <div className="flex flex-wrap gap-3">
-              {EVENT_PAGES.filter((p) => p.slug !== page.slug).map((p) => (
-                <Link
-                  key={p.slug}
-                  href={`/etkinlikler/${p.slug}`}
-                  className="flex items-center gap-2 border border-border rounded-full px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors"
-                >
-                  <span>{p.emoji}</span>
-                  {p.title}
-                </Link>
-              ))}
-            </div>
-          </div>
+        <section className="vt-rise mt-32 text-center lg:mt-48">
+          <Link href="/planla" className="text-[clamp(34px,5vw,72px)] leading-tight underline decoration-1 underline-offset-[0.14em] transition-opacity hover:opacity-50">Teklif al</Link>
+          <nav aria-label="Diğer etkinlikler" className={`vt-dim mx-auto mt-14 flex max-w-3xl flex-wrap justify-center gap-x-8 ${label}`}>
+            {EVENT_PAGES.filter((p) => p.slug !== page.slug).map((p) => (
+              <Link key={p.slug} href={`/etkinlikler/${p.slug}`} lang={p.slug === "morning-party" ? "en" : undefined} className="py-2.5">{p.title.split(" / ")[0]}</Link>
+            ))}
+          </nav>
         </section>
       </main>
-      <Footer />
-    </>
+      <VitrinFooter />
+    </VitrinPage>
   );
 }

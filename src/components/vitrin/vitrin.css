@@ -1,0 +1,69 @@
+/* Vitrin sayfalarının hareketi. Süreler ve eğriler tek yerden yönetilir. */
+.vitrin {
+  --ease-out-long: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-swap: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --intro: 0.35s;
+  letter-spacing: 0.03em;
+}
+.vitrin:has(.vt-intro) { --intro: 1.7s; }
+.vitrin.vt-event { --intro: 0.6s; } /* başlık, görsel kapağa büyürken gelir */
+body:has(.vitrin) { background: #fafafb; }
+html:has(.vt-menu[open]) { overflow: hidden; }
+html.lenis { height: auto; scroll-behavior: auto !important; }
+
+/* Kelime, görünmez bir çizginin altından yükselir. Pay, İ/Ğ/ç gibi harfler kesilmesin diye. */
+.vt-word { display: inline-block; clip-path: inset(-0.22em -0.1em -0.26em); }
+.vt-word > span { display: inline-block; }
+
+.vt-menu { opacity: 0; transition: opacity 0.5s var(--ease-swap), display 0.5s allow-discrete, overlay 0.5s allow-discrete; }
+.vt-menu[open] { opacity: 1; }
+@starting-style {
+  .vt-menu[open] { opacity: 0; }
+}
+
+/* Üzerine gelinen bağlantı koyu kalır, kardeşleri çekilir */
+.vt-dim a { transition: opacity 0.35s var(--ease-swap); }
+@media (hover: hover) {
+  .vt-dim:hover a:not(:hover) { opacity: 0.45; }
+}
+
+.vt-intro { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vt-word > span { animation: vt-up 1.1s var(--ease-out-long) calc(var(--intro) + var(--i, 0) * 45ms) backwards; }
+  .vt-menu .vt-word > span { animation-delay: calc(0.12s + var(--i, 0) * 70ms); }
+  .vt-fade { animation: vt-fade 0.8s ease calc(var(--intro) + 0.5s) backwards; }
+  /* Şerit: ortadaki kare önce, yanlar sırayla yukarıdan aşağı açılır */
+  .vt-open { animation: vt-open 1.3s var(--ease-out-long) calc(var(--intro) + var(--i, 0) * 110ms) backwards; }
+
+  .vt-intro { display: grid; position: fixed; inset: 0; z-index: 60; place-items: center; background: #fafafb; pointer-events: none; animation: vt-out 0.35s ease 1.5s forwards; }
+  .vt-intro > span { overflow: clip; }
+  .vt-intro img { animation: vt-up 0.8s var(--ease-out-long) 0.1s backwards, vt-leave 0.45s var(--ease-swap) 1.1s forwards; }
+
+  /* Kaydırdıkça beliren bloklar. Desteklemeyen tarayıcıda içerik düz görünür. */
+  @supports (animation-timeline: view()) {
+    .vt-rise { animation: vt-rise linear both; animation-timeline: view(); animation-range: entry 0% entry min(100%, 45vh); }
+  }
+}
+@keyframes vt-up { from { transform: translateY(150%); } }
+@keyframes vt-leave { to { transform: translateY(-150%); } }
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes vt-out { to { opacity: 0; visibility: hidden; } }
+@keyframes vt-open { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes vt-rise { from { opacity: 0.08; transform: translateY(36px); } }
+
+/* Sayfalar arası: eski sayfa çekilir, tıklanan görsel kapağa büyür, yeni sayfa gelir */
+::view-transition { pointer-events: none; }
+::view-transition-old(.vt-page) { animation: vt-page-out 0.35s ease both; }
+::view-transition-new(.vt-page) { animation: vt-fade 0.5s ease 0.3s both; }
+::view-transition-group(.vt-cover) { animation-duration: 1.1s; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); z-index: 10; }
+::view-transition-image-pair(.vt-cover) { overflow: clip; }
+::view-transition-old(.vt-cover), ::view-transition-new(.vt-cover) { width: 100%; height: 100%; object-fit: cover; animation-duration: 1.1s; }
+@keyframes vt-page-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vt-menu { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
+
+/* Tam ekran form açıkken arkadaki sayfa kaymaz */
+html:has(.vt-sheet) { overflow: hidden; }

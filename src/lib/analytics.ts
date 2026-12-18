@@ -6,7 +6,6 @@ import { track } from "@vercel/analytics";
  * ekranında temiz gruplanabilsin.
  */
 export type ConversionEvent =
-  | "whatsapp_click"
   | "cta_click"
   | "planner_step"
   | "planner_complete"

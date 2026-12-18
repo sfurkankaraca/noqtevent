@@ -1,9 +1,9 @@
-// Ana sayfa SSS — hem görünür bölüm hem FAQPage schema bu listeden beslenir.
+// Genel SSS (/etkinlikler sayfasında) — hem görünür bölüm hem FAQPage schema bu listeden beslenir.
 // Schema ile sayfa içeriği birebir aynı olmalı; Google tutarsızlıkta rich result vermez.
 export const HOME_FAQ = [
   {
     q: "NOQT etkinliğin tamamını mı organize ediyor?",
-    a: "Odağımız etkinliğin müzik deneyimi: DJ ve canlı müzisyen seçimi, müzik akış planı, ses ve ışık sistemi ile etkinlik günü sahne yönetimi. Mekan, dekor veya fotoğraf gibi ihtiyaçlarınız için partner ağımızdan yönlendirme yapabiliyoruz.",
+    a: "Evet. Etkinliği baştan sona planlıyor ve yönetiyoruz: mekan, bütçe, akış, sahne, ses, ışık, dekor ve etkinlik günü koordinasyonu. Müzik kendi DJ ve müzisyen kadromuzdan; mekan, dekor ve fotoğraf gibi işlerde partner ağımızla çalışıyoruz. İsterseniz yalnızca müzik için de bizimle çalışabilirsiniz.",
   },
   {
     q: "Kayseri'de düğün DJ'i nasıl bulabilirim?",
