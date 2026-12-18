@@ -6,6 +6,8 @@ import Navigation from "@/components/layout/Navigation";
 import Footer from "@/components/layout/Footer";
 import { createServiceClient } from "@/lib/supabase";
 
+const BASE = process.env.NEXT_PUBLIC_URL || "https://www.noqt.events";
+
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -16,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${p.business_name} — NOQT Partnerleri`,
     description: p.description ?? `${p.business_name} NOQT partner ekosisteminde yer almaktadır.`,
+    alternates: { canonical: `${BASE}/ortaklar/${id}` },
   };
 }
 

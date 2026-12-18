@@ -5,9 +5,12 @@ import PartnersClient from "@/components/sections/PartnersClient";
 import JoinPlatform from "@/components/home/JoinPlatform";
 import { createServiceClient } from "@/lib/supabase";
 
+const BASE = process.env.NEXT_PUBLIC_URL || "https://www.noqt.events";
+
 export const metadata: Metadata = {
   title: "Partner Ağı — Mekan, Fotoğraf, Dekorasyon & Daha Fazlası | NOQT",
   description: "NOQT partner ekosistemi — mekanlar, fotoğrafçılar, çiçek tasarımcıları, catering ve daha fazlası. Etkinliğinizin her detayı için titizlikle seçilmiş partnerler.",
+  alternates: { canonical: `${BASE}/ortaklar` },
 };
 
 export default async function Page() {

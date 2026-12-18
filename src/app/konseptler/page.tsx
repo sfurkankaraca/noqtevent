@@ -5,9 +5,12 @@ import Navigation from "@/components/layout/Navigation";
 import Footer from "@/components/layout/Footer";
 import { createServiceClient } from "@/lib/supabase";
 
+const BASE = process.env.NEXT_PUBLIC_URL || "https://www.noqt.events";
+
 export const metadata: Metadata = {
   title: "Müzik Konseptleri — NOQT",
   description: "NOQT'un sunduğu müzik konseptleri. Her etkinlik için doğru atmosferi birlikte yaratıyoruz.",
+  alternates: { canonical: `${BASE}/konseptler` },
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
