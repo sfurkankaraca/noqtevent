@@ -4,7 +4,6 @@ import { ClerkProvider } from "@clerk/nextjs";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import "./globals.css";
 import { safeJsonLd } from "@/lib/jsonLd"; // Bulgu 9: </script> kaçışı
 
@@ -58,7 +57,7 @@ export const metadata: Metadata = {
     siteName: "NOQT",
     images: [
       {
-        url: `${BASE_URL}/noqt-og.jpg`,
+        url: `${BASE_URL}/noqt-og-v2.jpg`,
         width: 1200,
         height: 630,
         alt: "NOQT — Etkinlikler için Müzik Deneyimi",
@@ -67,7 +66,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    images: [`${BASE_URL}/noqt-og.jpg`],
+    images: [`${BASE_URL}/noqt-og-v2.jpg`],
   },
   // Kanonik adres burada TANIMLANMAZ: kök layout'taki alternates.canonical
   // kendi canonical'ı olmayan her sayfaya miras kalıyor ve sanatçı, partner,
@@ -146,14 +145,13 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="tr" className={`${inter.variable} h-full`} suppressHydrationWarning>
+      <html lang="tr" data-scroll-behavior="smooth" className={`${inter.variable} h-full`} suppressHydrationWarning>
         <body className="min-h-full flex flex-col antialiased">
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: safeJsonLd(localBusinessSchema) }}
           />
           {children}
-          <WhatsAppButton />
           <Analytics />
           <SpeedInsights />
           {/* Çerez onayı (KVKK): Meta Pixel yalnızca onayla yüklenir; kimlik tanımlı değilse bant görünmez. */}

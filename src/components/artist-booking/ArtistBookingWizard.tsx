@@ -6,6 +6,7 @@ import { trackEvent } from "@/lib/analytics";
 import { submitArtistBooking, getArtistRider } from "@/app/sanatcilar/rezervasyon/actions";
 import type { RiderItem } from "@/lib/riderTypes";
 import { getArtistFeeRange, formatFeeRange, type FeeRange } from "@/lib/artistPricing";
+import { vitrinFont } from "@/components/vitrin/font";
 
 // Kulüp / festival önde, düğün / aile geride
 const BOOKING_EVENT_TYPES = [
@@ -77,8 +78,14 @@ const stepTitles = [
 
 // ── Shared UI ─────────────────────────────────────────────────────────────────
 
+// Vitrin dili: köşesiz, alt çizgili alanlar; seçim siyah dolgu
 const inputCls =
-  "w-full px-4 py-2.5 rounded-xl border border-border bg-white text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/20 focus:border-foreground/40";
+  "w-full border-0 border-b border-[#0E0E10]/25 bg-transparent px-0 py-3 text-base text-[#0E0E10] placeholder:text-[#0E0E10]/35 transition-colors focus:border-[#0E0E10] focus:outline-none focus:ring-0";
+const chip = "border px-4 py-3 text-left text-[15px] transition-colors";
+const chipOn = "border-[#0E0E10] bg-[#0E0E10] text-[#FAFAFB]";
+const chipOff = "border-[#0E0E10]/20 text-[#0E0E10] hover:border-[#0E0E10]/60";
+const OPTIONAL = "İsteğe bağlı";
+const smallCaps = "text-[13px] font-medium uppercase tracking-[0.03em]";
 
 const selectCls = inputCls + " appearance-none cursor-pointer";
 
@@ -93,8 +100,12 @@ function Field({
 }) {
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-foreground">{label}</label>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {/* Kısa "isteğe bağlı" notu etiketin yanında: yan yana alanlar hizalı kalır */}
+      <label className={`block ${smallCaps}`}>
+        {label}
+        {hint === OPTIONAL && <span className="ml-2 normal-case tracking-normal font-normal text-[#66666C]">{OPTIONAL}</span>}
+      </label>
+      {hint && hint !== OPTIONAL && <p className="text-[13px] text-[#66666C]">{hint}</p>}
       {children}
     </div>
   );
@@ -120,11 +131,8 @@ function OptionGrid({
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`px-3 py-3 rounded-xl text-sm font-medium border transition-all text-left ${
-              sel
-                ? "bg-foreground text-background border-foreground"
-                : "border-border text-foreground hover:border-foreground/40"
-            }`}
+            aria-pressed={sel}
+            className={`${chip} ${sel ? chipOn : chipOff}`}
           >
             {opt.label}
           </button>
@@ -136,7 +144,7 @@ function OptionGrid({
 
 function YesNo({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-2">
       {[
         { id: "yes", label: "Evet" },
         { id: "no", label: "Hayır" },
@@ -147,11 +155,8 @@ function YesNo({ value, onChange }: { value: string; onChange: (v: string) => vo
             key={opt.id}
             type="button"
             onClick={() => onChange(sel ? "" : opt.id)}
-            className={`px-6 py-2.5 rounded-xl text-sm font-medium border transition-all ${
-              sel
-                ? "bg-foreground text-background border-foreground"
-                : "border-border text-foreground hover:border-foreground/40"
-            }`}
+            aria-pressed={sel}
+            className={`${chip} min-w-24 text-center ${sel ? chipOn : chipOff}`}
           >
             {opt.label}
           </button>
@@ -164,7 +169,7 @@ function YesNo({ value, onChange }: { value: string; onChange: (v: string) => vo
 function NextBtn({
   onClick,
   disabled,
-  label = "Devam →",
+  label = "Devam",
 }: {
   onClick: () => void;
   disabled?: boolean;
@@ -175,7 +180,7 @@ function NextBtn({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="mt-4 w-full bg-foreground text-background py-3.5 rounded-xl text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40"
+      className="mt-6 w-full cursor-pointer bg-[#0E0E10] py-4 text-[15px] text-[#FAFAFB] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-25"
     >
       {label}
     </button>
@@ -187,27 +192,16 @@ function NextBtn({
 function Step1Event({
   data,
   update,
-  artistName,
   onNext,
 }: {
   data: ArtistBookingData;
   update: (p: Partial<ArtistBookingData>) => void;
-  artistName: string;
   onNext: () => void;
 }) {
   return (
     <div className="space-y-6">
-      {/* Artist badge */}
-      <div className="flex items-center gap-3 bg-white rounded-xl border border-border px-4 py-3">
-        <div className="w-2 h-2 rounded-full bg-foreground flex-shrink-0" />
-        <p className="text-sm text-foreground">
-          <span className="text-muted-foreground">Sanatçı: </span>
-          <strong>{artistName}</strong>
-        </p>
-      </div>
-
-      {/* Etkinlik Türü — dropdown */}
-      <Field label="Etkinlik Türü">
+      {/* Etkinlik türü — dropdown */}
+      <Field label="Etkinlik türü">
         <div className="relative">
           <select
             className={selectCls}
@@ -222,7 +216,7 @@ function Step1Event({
             ))}
           </select>
           <svg
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2"
             width="14" height="14" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2" strokeLinecap="round"
           >
@@ -233,7 +227,7 @@ function Step1Event({
 
       {/* Tarih + Ülke */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Etkinlik Tarihi">
+        <Field label="Tarih">
           <input
             type="date"
             className={inputCls}
@@ -264,7 +258,7 @@ function Step1Event({
             onChange={(e) => update({ city: e.target.value })}
           />
         </Field>
-        <Field label="Mekân Adı" hint="Opsiyonel">
+        <Field label="Mekân" hint="İsteğe bağlı">
           <input
             type="text"
             className={inputCls}
@@ -276,7 +270,7 @@ function Step1Event({
       </div>
 
       {/* Mekân web / sosyal */}
-      <Field label="Mekân Web Sitesi / Sosyal Medya" hint="Opsiyonel">
+      <Field label="Mekânın web sitesi veya Instagram'ı" hint="İsteğe bağlı">
         <input
           type="text"
           className={inputCls}
@@ -294,7 +288,7 @@ function Step1Event({
       {/* Koşullu: bilet fiyatı + kapasite */}
       {data.isTicketed === "yes" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label="Bilet Fiyatı">
+          <Field label="Bilet fiyatı">
             <input
               type="text"
               className={inputCls}
@@ -303,7 +297,7 @@ function Step1Event({
               onChange={(e) => update({ ticketPrice: e.target.value })}
             />
           </Field>
-          <Field label="Mekân Kapasitesi">
+          <Field label="Kapasite">
             <select
               className={selectCls}
               value={data.venueCapacity}
@@ -317,7 +311,7 @@ function Step1Event({
           </Field>
         </div>
       ) : (
-        <Field label="Mekân Kapasitesi" hint="Opsiyonel">
+        <Field label="Kapasite" hint="İsteğe bağlı">
           <select
             className={selectCls}
             value={data.venueCapacity}
@@ -332,7 +326,7 @@ function Step1Event({
       )}
 
       {/* Sponsorlar */}
-      <Field label="Sponsorlar" hint="Opsiyonel">
+      <Field label="Sponsorlar" hint="İsteğe bağlı">
         <input
           type="text"
           className={inputCls}
@@ -377,7 +371,7 @@ function Step2Performance({
 
   return (
     <div className="space-y-6">
-      <Field label="Performans Türü">
+      <Field label="Performans türü">
         <OptionGrid
           options={performanceTypes}
           value={data.performanceType}
@@ -386,7 +380,7 @@ function Step2Performance({
         />
       </Field>
 
-      <Field label="Talep Edilen Set Süresi">
+      <Field label="Set süresi">
         <OptionGrid
           options={durations}
           value={data.setDuration}
@@ -396,8 +390,8 @@ function Step2Performance({
       </Field>
 
       {/* Saatler */}
-      <div className="grid grid-cols-3 gap-3">
-        <Field label="Kapı Açılış" hint="Opsiyonel">
+      <div className="grid grid-cols-3 gap-4">
+        <Field label="Kapı açılışı">
           <input
             type="text"
             className={inputCls}
@@ -406,7 +400,7 @@ function Step2Performance({
             onChange={(e) => update({ doorOpenTime: e.target.value })}
           />
         </Field>
-        <Field label="Sahne Saati" hint="Opsiyonel">
+        <Field label="Sahne saati">
           <input
             type="text"
             className={inputCls}
@@ -415,7 +409,7 @@ function Step2Performance({
             onChange={(e) => update({ stageTime: e.target.value })}
           />
         </Field>
-        <Field label="Bitiş / Curfew" hint="Opsiyonel">
+        <Field label="Bitiş">
           <input
             type="text"
             className={inputCls}
@@ -428,7 +422,7 @@ function Step2Performance({
 
       {/* DJ kadrosu */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Ön DJ" hint="Opsiyonel">
+        <Field label="Açılış DJ'i" hint="İsteğe bağlı">
           <input
             type="text"
             className={inputCls}
@@ -437,7 +431,7 @@ function Step2Performance({
             onChange={(e) => update({ openingDj: e.target.value })}
           />
         </Field>
-        <Field label="Kapanış DJ'i" hint="Opsiyonel">
+        <Field label="Kapanış DJ'i" hint="İsteğe bağlı">
           <input
             type="text"
             className={inputCls}
@@ -448,7 +442,7 @@ function Step2Performance({
         </Field>
       </div>
 
-      <Field label="Diğer Sanatçılar" hint="Opsiyonel">
+      <Field label="Diğer sanatçılar" hint="İsteğe bağlı">
         <input
           type="text"
           className={inputCls}
@@ -484,29 +478,29 @@ function Step3Technical({
   return (
     <div className="space-y-6">
       {riderLoading ? (
-        <div className="bg-white rounded-xl border border-border px-4 py-8 text-center text-sm text-muted-foreground">
+        <div className="border-y border-[#0E0E10]/15 py-8 text-center text-[#66666C]">
           Teknik rider yükleniyor…
         </div>
       ) : hasRider ? (
         <>
-          <Field label="Sanatçının Teknik Rider'ı" hint="Etkinlik gününde bu ekipmanların hazır olması gerekiyor.">
-            <div className="rounded-xl border border-border overflow-hidden bg-white">
+          <Field label="Sanatçının teknik listesi" hint="Etkinlik gününde bu ekipmanların hazır olması gerekiyor.">
+            <div className="border-t border-[#0E0E10]/15">
               <table className="w-full text-sm">
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-[#0E0E10]/15 border-b border-[#0E0E10]/15">
                   {artistRider.map((r, i) => (
                     <tr key={i}>
-                      <td className="px-3 py-2.5 align-top w-2/5">
-                        <span className="font-medium text-foreground">{r.category}</span>
+                      <td className="w-2/5 py-3 pr-3 align-top">
+                        <span className="font-medium">{r.category}</span>
                         {r.required && (
-                          <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 align-middle">Zorunlu</span>
+                          <span className="ml-2 text-[12px] uppercase tracking-[0.03em] text-[#66666C]">Zorunlu</span>
                         )}
-                        {r.qty > 1 && <span className="text-xs text-muted-foreground ml-1">× {r.qty}</span>}
+                        {r.qty > 1 && <span className="ml-1 text-[#66666C]">× {r.qty}</span>}
                       </td>
-                      <td className="px-3 py-2.5 align-top text-foreground text-xs">
+                      <td className="py-3 align-top text-[#55555B]">
                         {r.options.map((opt, oi) => (
                           <span key={opt}>
-                            {oi > 0 && <span className="text-muted-foreground"> / </span>}
-                            {opt === r.preferredOption ? <strong>{opt} ★</strong> : opt}
+                            {oi > 0 && <span> / </span>}
+                            {opt === r.preferredOption ? <strong className="font-medium text-[#0E0E10]">{opt} (tercih)</strong> : opt}
                           </span>
                         ))}
                       </td>
@@ -517,20 +511,20 @@ function Step3Technical({
             </div>
           </Field>
 
-          <label className="flex items-start gap-3 bg-white rounded-xl border border-border px-4 py-3.5 cursor-pointer">
+          <label className="flex cursor-pointer items-start gap-3 py-2">
             <input
               type="checkbox"
               checked={data.technicalConfirmed}
               onChange={(e) => update({ technicalConfirmed: e.target.checked })}
-              className="mt-0.5 w-4 h-4 accent-foreground shrink-0"
+              className="mt-1 h-4 w-4 shrink-0 accent-[#0E0E10]"
             />
-            <span className="text-sm text-foreground">
+            <span>
               Yukarıdaki ekipmanların etkinlik günü hazır ve çalışır durumda olacağını onaylıyorum.
             </span>
           </label>
         </>
       ) : (
-        <div className="bg-white rounded-xl border border-border px-4 py-4 text-sm text-muted-foreground">
+        <div className="border-y border-[#0E0E10]/15 py-5 text-[#55555B]">
           Bu sanatçı için henüz teknik rider tanımlanmamış. Ekibimiz sizinle etkinlik detaylarını görüşecek.
         </div>
       )}
@@ -540,7 +534,7 @@ function Step3Technical({
       </Field>
 
       {data.wantsNoqtEquipment === "yes" && (
-        <Field label="Hangi ekipmanlar için?" hint="Opsiyonel — belirli kategorileri belirtebilirsiniz">
+        <Field label="Hangi ekipmanlar için?" hint="İsteğe bağlı">
           <textarea
             className={inputCls + " resize-none"}
             rows={2}
@@ -577,7 +571,7 @@ function Step4Budget({
 
   return (
     <div className="space-y-6">
-      <Field label="Etkinlik İçin Ayrılan Bütçe">
+      <Field label="Bütçe">
         <OptionGrid
           options={budgets}
           value={data.budget}
@@ -586,11 +580,11 @@ function Step4Budget({
         />
       </Field>
 
-      <Field label="Konaklama Dahil mi?">
+      <Field label="Konaklama dahil mi?">
         <YesNo value={data.accommodation} onChange={(v) => update({ accommodation: v })} />
       </Field>
 
-      <Field label="Transfer Dahil mi?">
+      <Field label="Transfer dahil mi?">
         <YesNo value={data.transfer} onChange={(v) => update({ transfer: v })} />
       </Field>
 
@@ -637,7 +631,7 @@ function Step5Contact({
         </Field>
       </div>
 
-      <Field label="Şirket / Organizasyon" hint="Opsiyonel">
+      <Field label="Şirket veya organizasyon" hint="İsteğe bağlı">
         <input
           type="text"
           className={inputCls}
@@ -667,7 +661,7 @@ function Step5Contact({
         />
       </Field>
 
-      <Field label="Özel Talepler" hint="Opsiyonel">
+      <Field label="Notlar" hint="İsteğe bağlı">
         <textarea
           className={inputCls + " resize-none"}
           rows={3}
@@ -677,7 +671,7 @@ function Step5Contact({
         />
       </Field>
 
-      <p className="text-xs text-muted-foreground leading-relaxed bg-secondary/60 rounded-xl px-4 py-3">
+      <p className="pt-2 text-[13px] leading-relaxed text-[#66666C]">
         Bu form rezervasyonun kesinleştiği anlamına gelmez. Müsaitlik durumu, sanatçı onayı ve ön ödemeye bağlıdır.
       </p>
 
@@ -685,9 +679,9 @@ function Step5Contact({
         type="button"
         onClick={onSubmit}
         disabled={!valid || isSubmitting}
-        className="w-full bg-foreground text-background py-3.5 rounded-xl text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40"
+        className="w-full cursor-pointer bg-[#0E0E10] py-4 text-[15px] text-[#FAFAFB] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-25"
       >
-        {isSubmitting ? "Gönderiliyor…" : "Ön Değerlendirme Talebi Gönder"}
+        {isSubmitting ? "Gönderiliyor…" : "Talebi gönder"}
       </button>
     </div>
   );
@@ -764,6 +758,15 @@ export default function ArtistBookingWizard({
     return () => { cancelled = true; };
   }, [artistId]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  // Yeni adım sayfanın başından başlar
+  useEffect(() => { document.querySelector(".vt-sheet")?.scrollTo({ top: 0 }); }, [step]);
+
   const update = (partial: Partial<ArtistBookingData>) =>
     setData((d) => ({ ...d, ...partial }));
 
@@ -805,45 +808,24 @@ export default function ArtistBookingWizard({
     : null;
 
   const variants = {
-    enter: (d: number) => ({ opacity: 0, x: d > 0 ? 48 : -48 }),
-    center: { opacity: 1, x: 0 },
-    exit: (d: number) => ({ opacity: 0, x: d > 0 ? -48 : 48 }),
+    enter: (d: number) => ({ opacity: 0, y: d > 0 ? 24 : -24 }),
+    center: { opacity: 1, y: 0 },
+    exit: (d: number) => ({ opacity: 0, y: d > 0 ? -12 : 12 }),
   };
+
+  const shell = `vt-sheet ${vitrinFont.className} fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#FAFAFB] tracking-[0.03em] text-[#0E0E10]`;
+  const ease = [0.645, 0.045, 0.355, 1] as const;
 
   if (submitted) {
     return (
-      <motion.div
-        className="fixed inset-0 z-50 bg-[oklch(0.975_0.006_80)] flex items-center justify-center px-6"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-      >
-        <motion.div
-          initial={{ opacity: 0, y: 32 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center max-w-md w-full"
-        >
-          <div className="text-5xl mb-6">🎉</div>
-          <h2
-            className="text-3xl text-foreground"
-            style={{
-              fontFamily: "var(--font-instrument-serif, Georgia, serif)",
-              fontWeight: 400,
-            }}
-          >
-            Talebiniz alındı!
-          </h2>
-          <p className="text-muted-foreground mt-4 leading-relaxed">
-            <strong>{artistName}</strong> için ön değerlendirme talebiniz
-            iletildi. NOQT ekibi müsaitliği kontrol ederek en kısa sürede
-            sizinle iletişime geçecek.
+      <motion.div role="dialog" aria-modal="true" aria-label="Talep alındı" className={`${shell} flex items-center justify-center px-5`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }} className="w-full max-w-lg text-center">
+          <p className={smallCaps}>{artistName}</p>
+          <h2 className="mt-6 text-[clamp(28px,2.75vw,48px)] leading-[1.2]">Talebiniz bize ulaştı.</h2>
+          <p className="mt-6 leading-relaxed text-[#55555B]">
+            Müsaitliği kontrol edip en kısa sürede size döneceğiz. Özet {data.email} adresine gönderildi.
           </p>
-          <p className="text-sm text-muted-foreground mt-3">
-            {data.email} adresine bilgi maili gönderildi.
-          </p>
-          <button
-            onClick={onClose}
-            className="mt-8 w-full bg-foreground text-background py-3.5 rounded-xl text-sm font-medium hover:opacity-90 transition-opacity"
-          >
+          <button type="button" onClick={onClose} className={`mt-12 cursor-pointer underline underline-offset-[6px] transition-opacity hover:opacity-50 ${smallCaps}`}>
             Kapat
           </button>
         </motion.div>
@@ -852,97 +834,35 @@ export default function ArtistBookingWizard({
   }
 
   return (
-    <motion.div
-      className="fixed inset-0 z-50 bg-[oklch(0.975_0.006_80)] flex flex-col overflow-y-auto"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-    >
-      {/* Progress bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-border">
-        <motion.div
-          className="h-full bg-foreground"
-          animate={{ width: `${progress}%` }}
-          transition={{ duration: 0.4, ease: "easeInOut" }}
-        />
+    <motion.div role="dialog" aria-modal="true" aria-label={`${artistName} için teklif`} className={shell} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease }}>
+      {/* İlerleme: ince çizgi */}
+      <div className="fixed inset-x-0 top-0 z-10 h-px bg-[#0E0E10]/10">
+        <motion.div className="h-full bg-[#0E0E10]" animate={{ width: `${progress}%` }} transition={{ duration: 0.5, ease }} />
       </div>
 
-      {/* Header */}
-      <div className="pt-8 pb-4 px-6 lg:px-8 flex items-center justify-between max-w-3xl mx-auto w-full">
-        <button
-          onClick={prev}
-          className={`text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 ${
-            step === 1 ? "invisible" : ""
-          }`}
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M13 8H3M7 12l-4-4 4-4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          Geri
-        </button>
-        <span className="text-xs text-muted-foreground tracking-[0.2em]">
-          {step} / {TOTAL_STEPS}
-        </span>
-        <button
-          onClick={onClose}
-          className="text-muted-foreground hover:text-foreground transition-colors"
-          aria-label="Kapat"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+      <div className={`sticky top-0 z-[5] flex items-center justify-between bg-[#FAFAFB]/90 px-5 pt-5 pb-3 backdrop-blur-sm lg:px-[4.2vw] lg:pt-8 ${smallCaps}`}>
+        <button type="button" onClick={prev} className={`cursor-pointer py-3 uppercase transition-opacity hover:opacity-50 ${step === 1 ? "invisible" : ""}`}>Geri</button>
+        <span className="py-3 tabular-nums text-[#66666C]">{step} / {TOTAL_STEPS}</span>
+        <button type="button" onClick={onClose} className="cursor-pointer py-3 uppercase transition-opacity hover:opacity-50">Kapat</button>
       </div>
 
-      {/* Bütçe tahmini banner */}
-      {feeRange && (
-        <div className="px-6 lg:px-8 max-w-3xl mx-auto w-full mb-2">
-          <div className="inline-flex items-center gap-2 bg-secondary/60 border border-border rounded-full px-4 py-2 text-xs text-foreground">
-            <span>💰</span>
-            <span className="text-muted-foreground">Tahmini kaşe:</span>
-            <span className="font-semibold tabular-nums">{formatFeeRange(feeRange)}</span>
-          </div>
-        </div>
-      )}
-
-      {/* Content */}
-      <div className="flex-1 max-w-3xl mx-auto w-full px-6 lg:px-8 pb-16">
-        <motion.p
-          key={`label-${step}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-xs tracking-[0.25em] uppercase text-muted-foreground font-medium mb-4"
-        >
-          Adım {step}
-        </motion.p>
+      <div className="mx-auto w-full max-w-2xl px-5 pt-10 pb-24 lg:pt-16">
+        <p className={`${smallCaps} text-[#66666C]`}>{artistName}</p>
         <motion.h1
           key={`title-${step}`}
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="text-3xl lg:text-4xl text-foreground mb-8"
-          style={{
-            fontFamily: "var(--font-instrument-serif, Georgia, serif)",
-            fontWeight: 400,
-          }}
+          transition={{ duration: 0.5, ease }}
+          className="mt-3 text-[clamp(28px,2.75vw,48px)] leading-[1.2]"
         >
           {stepTitles[step - 1]}
         </motion.h1>
+
+        {feeRange && (
+          <p className="mt-4 text-[#55555B]">
+            Tahmini kaşe: <span className="tabular-nums text-[#0E0E10]">{formatFeeRange(feeRange)}</span>
+          </p>
+        )}
 
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
@@ -952,39 +872,16 @@ export default function ArtistBookingWizard({
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+            transition={{ duration: 0.35, ease }}
+            className="mt-12"
           >
-            {step === 1 && (
-              <Step1Event
-                data={data}
-                update={update}
-                artistName={artistName}
-                onNext={next}
-              />
-            )}
-            {step === 2 && (
-              <Step2Performance data={data} update={update} onNext={next} />
-            )}
+            {step === 1 && <Step1Event data={data} update={update} onNext={next} />}
+            {step === 2 && <Step2Performance data={data} update={update} onNext={next} />}
             {step === 3 && (
-              <Step3Technical
-                data={data}
-                update={update}
-                artistRider={artistRider}
-                riderLoading={riderLoading}
-                onNext={next}
-              />
+              <Step3Technical data={data} update={update} artistRider={artistRider} riderLoading={riderLoading} onNext={next} />
             )}
-            {step === 4 && (
-              <Step4Budget data={data} update={update} onNext={next} />
-            )}
-            {step === 5 && (
-              <Step5Contact
-                data={data}
-                update={update}
-                onSubmit={handleSubmit}
-                isSubmitting={isSubmitting}
-              />
-            )}
+            {step === 4 && <Step4Budget data={data} update={update} onNext={next} />}
+            {step === 5 && <Step5Contact data={data} update={update} onSubmit={handleSubmit} isSubmitting={isSubmitting} />}
           </motion.div>
         </AnimatePresence>
       </div>

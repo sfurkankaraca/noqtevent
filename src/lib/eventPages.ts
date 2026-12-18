@@ -41,12 +41,12 @@ export const EVENT_PAGES: EventPage[] = [
     ],
     hero: {
       eyebrow: "Düğün Müziği",
-      headline: "Düğününüzün soundtrack'ini birlikte yazalım.",
+      headline: "Siz kutlayın, gerisi bizde.",
       sub: "Karşılamadan son dansa, kokteyl saatinden halaya kadar her anı doğru müzikle tasarlıyoruz.",
     },
     about: {
       heading: "Neden düğün müziği bu kadar önemli?",
-      body: "Misafirleriniz yıllar sonra düğününüzü anlatırken iki şeyi hatırlayacak: yemek ve müzik. Doğru DJ doğru anda doğru şarkıyı çaldığında salon bir anda dönüşüyor. Biz bunu tesadüfe bırakmıyoruz — her geceyi sizinle birlikte planlıyor, her anı önceden tasarlıyoruz.",
+      body: "Mekân, dekor, akış, müzik ve gün boyu koordinasyon tek ekipte. Karar sizin, takip bizim. O gün yalnızca davetlilerinizle ilgilenirsiniz.",
     },
     features: [
       { icon: "🎵", title: "Kişiselleştirilmiş Setlist", desc: "Sizin müzik zevkinize göre hazırlanan, hiçbir düğünde tekrarlanmayan program" },
@@ -80,12 +80,12 @@ export const EVENT_PAGES: EventPage[] = [
     ],
     hero: {
       eyebrow: "Kına Gecesi",
-      headline: "Gelenekle modernin buluştuğu bir kına gecesi.",
+      headline: "Gelenek yerinde, gece sizin.",
       sub: "Roman havalarından halaylara, modern ritimlerden geleneksel ezgilere — kına gecenizin her anı için doğru müzik.",
     },
     about: {
       heading: "Kına gecesinde müzik nasıl olmalı?",
-      body: "Kına gecesi hem duygusal hem de enerjik bir gece. Başlangıçta nostaljik ve geleneksel bir atmosfer kurmak, törenden sonra salonu dans pistine çevirmek için akışı iyi yönetmek gerekiyor. Biz bu geçişleri sizinle planlıyor, gelinin ve ailesinin isteklerini programın merkezine koyuyoruz.",
+      body: "Törenin akışını, dekoru ve müziği ailenizle birlikte planlıyoruz. Duygusal an da dans da doğru zamanda gelir.",
     },
     features: [
       { icon: "🎶", title: "Geleneksel & Modern Karışım", desc: "Türk sanat müziğinden roman havalarına, arabeskten modern pop'a geniş repertuar" },
@@ -119,12 +119,12 @@ export const EVENT_PAGES: EventPage[] = [
     ],
     hero: {
       eyebrow: "Mezuniyet Partisi",
-      headline: "Yılların emeğini tek bir gecede kutlayın.",
+      headline: "Yılların emeği, tek gece.",
       sub: "Mezuniyet geceniz için müzik, atmosfer ve deneyim — sınıfınızın karakterine göre tamamen özelleştirilmiş.",
     },
     about: {
       heading: "Mezuniyet gecesi neden özel bir planlama gerektirir?",
-      body: "Mezuniyet partisi hem nostaljik hem de kutlama odaklı bir gece. Sınıfın ortak şarkıları, yıllar içinde biriktirilen anılar ve coşkulu bir kapanış — bunların hepsini doğru müzikle bir araya getirmek deneyim ister. Biz sınıfınızla konuşuyor, dönemin hit şarkılarını ve sınıfın favorilerini programın merkezine koyuyoruz.",
+      body: "Mekân, bilet, sahne ve müzik tek planda. Komite karar verir, biz kurar ve yönetiriz.",
     },
     features: [
       { icon: "🎵", title: "Neslin Müziği", desc: "Sınıfın büyüdüğü dönemin hitlerini ve güncel parçaları harmanlıyoruz" },
@@ -159,12 +159,12 @@ export const EVENT_PAGES: EventPage[] = [
     ],
     hero: {
       eyebrow: "Doğum Günü Partisi",
-      headline: "Bir yıl daha geçti. Kutlamayı hak ediyorsunuz.",
+      headline: "Yılda bir gece, tam size göre.",
       sub: "18'den 50'ye, sürprizden büyük partiye — doğum günü gecenizi sizin kişiliğinize göre tasarlıyoruz.",
     },
     about: {
       heading: "Doğum günü partisinde müzik nasıl kişiselleştirilir?",
-      body: "Her doğum günü farklı. Kimileri sürpriz istiyor, kimileri küçük ve samimi bir gece, kimileri büyük bir parti. Ortak nokta: müziğin o kişiye özel hissettirmesi. Favori sanatçılar, anı dolu şarkılar, yaşın getirdiği dönemin hitlerini bir araya getirerek o geceyi anlatmaya değer kılıyoruz.",
+      body: "On kişilik masa ya da dolu bir salon. Mekânı buluyor, kurulumu yapıyor, geceyi yönetiyoruz. Sürprizse sır bizde.",
     },
     features: [
       { icon: "🎂", title: "Yaşa Özel Müzik Seçimi", desc: "Doğum yılından bu yana biriken favori şarkılar ve dönem hitleri" },
@@ -197,12 +197,12 @@ export const EVENT_PAGES: EventPage[] = [
     ],
     hero: {
       eyebrow: "Bekarlığa Veda / Bride Party",
-      headline: "Son özgür gecenizi unutulmaz kılın.",
+      headline: "Son gece, kendi kurallarınızla.",
       sub: "Sadece sizin ve yakınlarınıza özel, sıfırdan tasarlanmış bir gece — müziği, atmosferi ve anları ile.",
     },
     about: {
       heading: "Bride party nasıl planlanır?",
-      body: "Bekarlığa veda geceleri artık çok daha kişisel ve özel. Tek tip bir program değil — gelinin kişiliğini yansıtan, yakın arkadaşlar için tasarlanmış, enerji dolu ya da samimi ve huzurlu bir gece isteyebilirsiniz. Biz her iki versiyona da hazırız.",
+      body: "Kapadokya'da bir sabah ya da şehirde uzun bir gece. Rotayı, mekânı ve müziği grubunuza göre kuruyoruz.",
     },
     features: [
       { icon: "💕", title: "Geline Özel Müzik", desc: "Gelinin favori şarkıları ve anı dolu parçalar programın merkezinde" },
@@ -235,12 +235,12 @@ export const EVENT_PAGES: EventPage[] = [
     ],
     hero: {
       eyebrow: "Morning Party / Caffeine Club",
-      headline: "Sabah başlar. Enerji hiç bitmez.",
+      headline: "Sabah başlar, öğlene kalır.",
       sub: "Gün ışığında dans, kahve ve iyi müzik — morning party'nin kendine has atmosferini doğru setlerle kuruyoruz.",
     },
     about: {
       heading: "Morning party neden farklı bir yaklaşım gerektirir?",
-      body: "Sabah etkinlikleri gece kulübü değil. Işık var, insanlar uyanık ve bilinçli, müzik daha çok ön plana çıkıyor. Bu yüzden set seçimi kritik: Afrobeat, Organic House, Latin ve Nu-Disco karışımı; ne çok ağır ne çok hafif. Biz bu dengeyi kurmayı seviyoruz.",
+      body: "Gün ışığı, kahve ve dans. Mekânı, ikramı ve sesi sabaha göre planlıyor, kapanışa kadar yönetiyoruz.",
     },
     features: [
       { icon: "☀️", title: "Gündüz Müzik Kurgusu", desc: "Afrobeat, Organic House, Latin, Nu-Disco karışımı — gün boyu enerji" },
@@ -279,7 +279,7 @@ export const EVENT_PAGES: EventPage[] = [
     },
     about: {
       heading: "Kurumsal etkinliklerde müzik neden kritik?",
-      body: "Kurumsal etkinliklerde müzik çoğu zaman bir detay gibi görülür. Oysa doğru ambiyans müziği networking'i kolaylaştırır, şirket kültürünü yansıtır, çalışanların kendini özel hissettirmesini sağlar. Kokteyl saati, yemek, ödül töreni ve kutlama bölümlerinin hepsi farklı müzik dili gerektirir.",
+      body: "Gala, yıl sonu yemeği, ödül gecesi. Davetli girişinden kapanışa kadar programı kuruyor, sahneyi ve tedarikçileri yönetiyoruz.",
     },
     features: [
       { icon: "🎵", title: "Ambiyans & Background Müzik", desc: "Networking ve yemek anları için sohbete uyum sağlayan ses seviyesi ve seçim" },
@@ -318,7 +318,7 @@ export const EVENT_PAGES: EventPage[] = [
     },
     about: {
       heading: "After party neden ayrı planlanmalı?",
-      body: "After party, gecenin geri kalanından farklı bir ruh hali ister. Kalabalık azalmış, kalan misafirler daha özgür ve enerjik. Bu an için müzik dili değişmeli — daha derin, daha sürükleyici, daha cesur. Biz bu geçişi yönetmeyi ve geceyi doğru noktalarda zirveye taşımayı seviyoruz.",
+      body: "Ana davet biterken ikinci mekân hazır olur. Geçişi, ışığı, barı ve müziği biz kurarız. Kalanlar gecenin nasıl devam ettiğini fark etmez.",
     },
     features: [
       { icon: "🎵", title: "Deep & Sürükleyici Setler", desc: "Deep House, Tech House, Minimal Techno ve Electronic karışımı" },
@@ -357,7 +357,7 @@ export const EVENT_PAGES: EventPage[] = [
     },
     about: {
       heading: "Açılış ve lansmanda müzik neden kritik?",
-      body: "Bir açılış ya da lansman, markanızın sahne aldığı andır. Misafirler mekana adım attığı saniyede hissettikleri şey markanız hakkında bir izlenim bırakır. Doğru müzik ve akıcı bir program, davetlilerin daha uzun kalmasını, markayla daha güçlü bir bağ kurmasını sağlar. Biz açılışın enerjisini kurgular, konuşma-müzik geçişlerini ve basın anlarını kusursuz yönetiriz.",
+      body: "Konsept, sahne, davetli akışı ve basın anı tek planda. Marka konuşur, geri kalan her şey sessizce işler.",
     },
     features: [
       { icon: "🎧", title: "Ambiyans & DJ Performansı", desc: "Karşılamadan zirveye markanızın tonuna uygun müzik akışı" },
@@ -396,7 +396,7 @@ export const EVENT_PAGES: EventPage[] = [
     },
     about: {
       heading: "Küçük ama unutulmaz bir gece",
-      body: "Özel partiler büyük olmak zorunda değil — ama en az düğün kadar özenle planlanmayı hak ediyor. Yakın çevrenizle, samimi bir ortamda, tamamen size özel bir müzik seçkisiyle. Küçük konuk listesi kişiselleştirme için büyük bir fırsat: her misafirin enerjisini okuyup geceyi anlık kurgulayan bir DJ deneyimi sunuyoruz.",
+      body: "Yıldönümü, ev daveti ya da sadece iyi bir gece. Küçük listeye de büyük davet özeniyle çalışıyoruz.",
     },
     features: [
       { icon: "🎵", title: "Size Özel Seçki", desc: "Favori şarkılarınız ve grubunuzun enerjisine göre kurgulanan set" },

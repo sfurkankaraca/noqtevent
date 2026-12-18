@@ -60,14 +60,12 @@ export default function HomeCTA() {
             >
               AI ile Planla
             </Link>
-            <a
-              href="https://wa.me/905417997973"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/iletisim"
               className="link-underline text-sm tracking-wide text-background/70 hover:text-background transition-colors"
             >
-              WhatsApp&apos;tan Ulaşın
-            </a>
+              Bize yazın
+            </Link>
           </div>
         </motion.div>
       </div>

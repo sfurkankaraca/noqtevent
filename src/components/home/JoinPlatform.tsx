@@ -123,17 +123,15 @@ export default function JoinPlatform() {
                 </li>
               ))}
             </ul>
-            <a
-              href="https://wa.me/905417997973?text=NOQT%20partner%20olmak%20istiyorum"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/iletisim"
               className="inline-flex items-center gap-2 border border-background/20 text-background px-6 py-3 rounded-full text-sm font-medium hover:bg-background/10 transition-colors"
             >
               Partner Başvurusu
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
                 <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-            </a>
+            </Link>
           </motion.div>
         </div>
       </div>
