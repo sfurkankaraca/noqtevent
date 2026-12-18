@@ -26,6 +26,7 @@ const NAV = [
   { href: "/admin/takvim", label: "Takvim", icon: "📅" },
   { href: "/admin/finans", label: "Finans", icon: "₺" },
   { href: "/admin/mesajlar", label: "Mesajlar", icon: "💬" },
+  { href: "/admin/whatsapp", label: "WhatsApp", icon: "🟢" },
   { href: "/admin/davetiyeler", label: "Davetiyeler", icon: "💌" },
   { href: "/admin/memory", label: "Memory Drive", icon: "📸" },
   { href: "/admin/users", label: "Kullanıcılar", icon: "👤" },
