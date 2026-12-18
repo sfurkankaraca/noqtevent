@@ -206,8 +206,7 @@ export default function ConciergeWizard({ monthOptions }: { monthOptions: MonthO
           transition={{ duration: 0.6, ease }}
           className="w-full max-w-lg text-center"
         >
-          <p className={`${smallCaps} text-[#55555B]`}>AI ile Planla</p>
-          <h2 className="mt-5 text-[clamp(28px,2.75vw,48px)] leading-[1.2] text-balance">
+          <h2 className=" text-[clamp(28px,2.75vw,48px)] leading-[1.2] text-balance">
             Harika, {contact.name}!
           </h2>
           <p className="mt-6 leading-relaxed text-[#55555B]">
@@ -255,24 +254,20 @@ export default function ConciergeWizard({ monthOptions }: { monthOptions: MonthO
           />
         </div>
 
-        <motion.p
-          key={`label-${step}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className={`mt-16 text-center ${smallCaps} text-[#55555B] lg:mt-20`}
-        >
-          AI ile Planla
-        </motion.p>
-
         <motion.h1
           key={`title-${step}`}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease }}
-          className="mx-auto mt-5 max-w-[22ch] text-center text-[clamp(28px,2.75vw,48px)] leading-[1.2] tracking-[0.03em] text-balance"
+          className="mx-auto mt-16 max-w-[22ch] lg:mt-20 text-center text-[clamp(28px,2.75vw,48px)] leading-[1.2] tracking-[0.03em] text-balance"
         >
           {STEP_TITLES[step - 1]}
         </motion.h1>
+        {step === 1 && (
+          <p className="vt-fade mx-auto mt-6 max-w-[42ch] text-center text-lg leading-relaxed text-[#55555B] text-balance">
+            Birkaç soruya cevap vererek sana daha iyi bir etkinlik deneyimi hazırlamamıza yardım edebilirsin.
+          </p>
+        )}
 
         <motion.div
           key={step}
