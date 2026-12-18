@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import VitrinHeader from "@/components/vitrin/VitrinHeader";
+import VitrinPage from "@/components/vitrin/VitrinPage";
 import ConciergeWizard from "./ConciergeWizard";
 import { buildMonthOptions } from "@/lib/concierge";
 
@@ -18,15 +19,9 @@ export default function PlanlaAiPage() {
   const monthOptions = buildMonthOptions();
 
   return (
-    <div className="relative">
-      <Link
-        href="/"
-        className="fixed top-5 left-6 lg:left-8 z-50 text-xs tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
-      >
-        <span className="text-base">←</span> NOQT
-      </Link>
-
+    <VitrinPage>
+      <VitrinHeader />
       <ConciergeWizard monthOptions={monthOptions} />
-    </div>
+    </VitrinPage>
   );
 }

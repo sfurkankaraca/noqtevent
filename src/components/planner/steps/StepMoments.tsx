@@ -11,6 +11,7 @@ import {
   type MomentSong,
   type CustomMoment,
 } from "../momentData";
+import { field, label, option, primary, textButton } from "./ui";
 
 type Props = {
   data: PlannerData;
@@ -41,30 +42,18 @@ function SongCard({
 }) {
   return (
     <button
+      type="button"
+      aria-pressed={selected}
       onClick={onSelect}
-      className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-all ${
-        selected
-          ? "border-foreground bg-foreground/5"
-          : "border-border hover:border-foreground/30"
-      }`}
+      className={`flex w-full min-w-0 flex-col ${option(selected)}`}
     >
-      <div
-        className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs ${
-          selected ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"
-        }`}
-      >
-        ♪
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-foreground truncate">{song.title}</p>
-        <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
-      </div>
-      {selected && (
-        <span className="text-xs font-bold text-foreground flex-shrink-0">✓</span>
-      )}
+      <span className="block w-full truncate">{song.title}</span>
+      <span className={`block w-full truncate text-[13px] ${selected ? "text-[#FAFAFB]/70" : "text-[#55555B]"}`}>{song.artist}</span>
     </button>
   );
 }
+
+const chip = (selected: boolean) => `min-h-11 py-2 text-center ${option(selected)}`;
 
 function MomentCard({
   moment,
@@ -95,47 +84,38 @@ function MomentCard({
     : [];
 
   return (
-    <div className="rounded-2xl border border-border overflow-hidden">
-      {/* Header — always visible */}
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl leading-none">{moment.emoji}</span>
-            <div>
-              <h3 className="font-semibold text-foreground text-sm">{moment.label}</h3>
-              {moment.description && (
-                <p className="text-xs text-muted-foreground mt-0.5">{moment.description}</p>
-              )}
-            </div>
-          </div>
-        </div>
+    <div className="border-b border-[#0E0E10]/15 py-6">
+      {/* Başlık — her zaman görünür */}
+      <h3 className="text-[clamp(20px,1.7vw,28px)] leading-tight">{moment.label}</h3>
+      {moment.description && (
+        <p className="mt-1.5 text-[#55555B]">{moment.description}</p>
+      )}
 
-        {/* Important? toggle */}
-        <div className="flex gap-2 mt-4">
-          <button
-            onClick={() => onUpdate({ important: true })}
-            className={`flex-1 py-2 rounded-full text-xs font-medium border transition-all ${
-              selection.important
-                ? "bg-foreground text-background border-foreground"
-                : "border-border text-muted-foreground hover:border-foreground/40"
-            }`}
-          >
-            Evet, önemli
-          </button>
-          <button
-            onClick={() => onUpdate({ important: false })}
-            className={`flex-1 py-2 rounded-full text-xs font-medium border transition-all ${
-              !selection.important
-                ? "bg-secondary text-foreground border-secondary"
-                : "border-border text-muted-foreground hover:border-foreground/40"
-            }`}
-          >
-            Geç →
-          </button>
-        </div>
+      {/* Önemli mi? */}
+      <div className="mt-5 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          aria-pressed={selection.important}
+          onClick={() => onUpdate({ important: true })}
+          className={chip(selection.important)}
+        >
+          Evet, önemli
+        </button>
+        <button
+          type="button"
+          aria-pressed={!selection.important}
+          onClick={() => onUpdate({ important: false })}
+          className={`min-h-11 cursor-pointer border py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E0E10] ${
+            !selection.important
+              ? "border-[#0E0E10]/40 text-[#0E0E10]"
+              : "border-[#0E0E10]/15 text-[#55555B] hover:border-[#0E0E10]/50"
+          }`}
+        >
+          Geç
+        </button>
       </div>
 
-      {/* Expanded content when important */}
+      {/* Önemliyse ayrıntılar */}
       <AnimatePresence>
         {selection.important && (
           <motion.div
@@ -145,97 +125,87 @@ function MomentCard({
             transition={{ duration: 0.25 }}
             className="overflow-hidden"
           >
-            <div className="border-t border-border px-4 py-4 space-y-5">
+            <div className="space-y-8 px-0.5 pt-8 pb-1">
 
-              {/* Start time */}
-              <div className="flex items-center gap-3">
-                <p className="text-xs text-muted-foreground font-medium">Başlangıç saati</p>
+              <label className="block max-w-xs text-[#55555B]">
+                Başlangıç saati
                 <input
                   type="time"
                   value={selection.startTime ?? ""}
                   onChange={(e) => onUpdate({ startTime: e.target.value })}
-                  className="px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:border-foreground/40 transition-colors"
+                  className={field}
                 />
-              </div>
+              </label>
 
-              {/* Mood */}
-              <div>
-                <p className="text-xs text-muted-foreground tracking-wide uppercase font-medium mb-2.5">
+              <fieldset>
+                <legend className={`mb-3 text-[#55555B] ${label}`}>
                   Bu an nasıl hissettirsin?
-                </p>
-                <div className="flex flex-wrap gap-1.5">
+                </legend>
+                <div className="flex flex-wrap gap-2">
                   {MOMENT_MOODS.map((mood) => (
                     <button
                       key={mood}
+                      type="button"
+                      aria-pressed={selection.moods.includes(mood)}
                       onClick={() => {
                         const next = selection.moods.includes(mood)
                           ? selection.moods.filter((m) => m !== mood)
                           : [...selection.moods, mood];
                         onUpdate({ moods: next });
                       }}
-                      className={`px-3 py-1.5 rounded-full text-xs border transition-all ${
-                        selection.moods.includes(mood)
-                          ? "bg-foreground text-background border-foreground"
-                          : "border-border text-foreground hover:border-foreground/40"
-                      }`}
+                      className={`px-4 ${chip(selection.moods.includes(mood))}`}
                     >
                       {mood}
                     </button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
-              {/* Music preference */}
-              <div>
-                <p className="text-xs text-muted-foreground tracking-wide uppercase font-medium mb-2.5">
+              <fieldset>
+                <legend className={`mb-3 text-[#55555B] ${label}`}>
                   Müzik tercihi
-                </p>
-                <div className="flex gap-2">
+                </legend>
+                <div className="grid grid-cols-3 gap-2">
                   {LANG_OPTIONS.map((opt) => (
                     <button
                       key={opt.id}
+                      type="button"
+                      aria-pressed={selection.musicPref === opt.id}
                       onClick={() => onUpdate({ musicPref: opt.id })}
-                      className={`flex-1 py-2 rounded-full text-xs font-medium border transition-all ${
-                        selection.musicPref === opt.id
-                          ? "bg-foreground text-background border-foreground"
-                          : "border-border text-muted-foreground hover:border-foreground/40"
-                      }`}
+                      className={`px-2 ${chip(selection.musicPref === opt.id)}`}
                     >
                       {opt.label}
                     </button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
-              {/* Energy */}
-              <div>
-                <p className="text-xs text-muted-foreground tracking-wide uppercase font-medium mb-2.5">
+              <fieldset>
+                <legend className={`mb-3 text-[#55555B] ${label}`}>
                   Enerji seviyesi
-                </p>
-                <div className="flex gap-2">
+                </legend>
+                <div className="grid grid-cols-3 gap-2">
                   {ENERGY_OPTIONS.map((opt) => (
                     <button
                       key={opt.id}
+                      type="button"
+                      aria-pressed={selection.energy === opt.id}
                       onClick={() => onUpdate({ energy: opt.id })}
-                      className={`flex-1 py-2 rounded-full text-xs font-medium border transition-all ${
-                        selection.energy === opt.id
-                          ? "bg-foreground text-background border-foreground"
-                          : "border-border text-muted-foreground hover:border-foreground/40"
-                      }`}
+                      className={`px-2 ${chip(selection.energy === opt.id)}`}
                     >
                       {opt.label}
                     </button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
-              {/* Suggested songs — only for moments with song database */}
+              {/* Önerilen şarkılar — yalnızca şarkı veritabanı olan anlar */}
               {hasSongs && suggestedSongs.length > 0 && (
-                <div>
-                  <p className="text-xs text-muted-foreground tracking-wide uppercase font-medium mb-2.5">
+                <fieldset>
+                  <legend className={`mb-3 text-[#55555B] ${label}`}>
                     Önerilen Şarkılar
-                  </p>
-                  <div className="space-y-2">
+                  </legend>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {suggestedSongs.map((song) => (
                       <SongCard
                         key={song.id}
@@ -252,17 +222,18 @@ function MomentCard({
                       />
                     ))}
                   </div>
-                </div>
+                </fieldset>
               )}
 
-              {/* Custom song */}
+              {/* Kendi şarkısı */}
               {hasSongs && (
                 <div>
                   <button
+                    type="button"
+                    aria-expanded={showCustom}
                     onClick={() => setShowCustom((v) => !v)}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                    className={`text-[#55555B] ${textButton}`}
                   >
-                    <span>{showCustom ? "▲" : "▼"}</span>
                     Kendi şarkımı ekle
                   </button>
 
@@ -275,10 +246,11 @@ function MomentCard({
                         transition={{ duration: 0.2 }}
                         className="overflow-hidden"
                       >
-                        <div className="mt-3 space-y-2">
+                        <div className="mt-2 space-y-2">
                           <input
                             type="text"
                             placeholder="Şarkı adı"
+                            aria-label="Şarkı adı"
                             value={selection.customSong?.name ?? ""}
                             onChange={(e) =>
                               onUpdate({
@@ -288,11 +260,12 @@ function MomentCard({
                                 },
                               })
                             }
-                            className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/40 transition-colors"
+                            className={field}
                           />
                           <input
                             type="url"
                             placeholder="Spotify URL"
+                            aria-label="Spotify URL"
                             value={selection.customSong?.spotifyUrl ?? ""}
                             onChange={(e) =>
                               onUpdate({
@@ -302,11 +275,12 @@ function MomentCard({
                                 },
                               })
                             }
-                            className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/40 transition-colors"
+                            className={field}
                           />
                           <input
                             type="url"
                             placeholder="YouTube URL"
+                            aria-label="YouTube URL"
                             value={selection.customSong?.youtubeUrl ?? ""}
                             onChange={(e) =>
                               onUpdate({
@@ -316,7 +290,7 @@ function MomentCard({
                                 },
                               })
                             }
-                            className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/40 transition-colors"
+                            className={field}
                           />
                         </div>
                       </motion.div>
@@ -342,30 +316,29 @@ const defaultSelection = (): MomentSelection => ({
   customSong: undefined,
 });
 
-const MOMENT_EMOJIS = ["🎊","🥂","💍","🎂","🎤","🎻","💃","🕺","🎆","🌹","🎁","⭐","🥳","🎵","🌸"];
-
 function CustomMomentForm({ onAdd }: { onAdd: (m: CustomMoment) => void }) {
   const [open, setOpen] = useState(false);
-  const [label, setLabel] = useState("");
-  const [emoji, setEmoji] = useState("🎊");
+  const [name, setName] = useState("");
   const [startTime, setStartTime] = useState("");
   const [note, setNote] = useState("");
 
   const handleAdd = () => {
-    if (!label.trim()) return;
-    onAdd({ id: `custom-${Date.now()}`, label: label.trim(), emoji, startTime, note });
-    setLabel(""); setEmoji("🎊"); setStartTime(""); setNote("");
+    if (!name.trim()) return;
+    // Vitrin görünümünde emoji yok; alan veri şeklini korumak için boş gider
+    onAdd({ id: `custom-${Date.now()}`, label: name.trim(), emoji: "", startTime, note });
+    setName(""); setStartTime(""); setNote("");
     setOpen(false);
   };
 
   return (
-    <div className="rounded-2xl border border-dashed border-border overflow-hidden">
+    <div className="border-b border-[#0E0E10]/15 py-4">
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-3 px-4 py-3.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className={textButton}
       >
-        <span className="text-lg">+</span>
-        <span>Özel an ekle</span>
+        Özel an ekle
       </button>
       <AnimatePresence>
         {open && (
@@ -376,52 +349,45 @@ function CustomMomentForm({ onAdd }: { onAdd: (m: CustomMoment) => void }) {
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="border-t border-border px-4 py-4 space-y-3">
-              <div className="flex gap-2">
-                <select
-                  value={emoji}
-                  onChange={(e) => setEmoji(e.target.value)}
-                  className="px-2 py-2.5 rounded-xl border border-border bg-background text-base focus:outline-none"
-                >
-                  {MOMENT_EMOJIS.map((e) => (
-                    <option key={e} value={e}>{e}</option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  placeholder="An adı (ör. Pasta kesimi, Sürpriz)"
-                  value={label}
-                  onChange={(e) => setLabel(e.target.value)}
-                  className="flex-1 px-3 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/40 transition-colors"
-                />
-              </div>
-              <div className="flex items-center gap-3">
-                <p className="text-xs text-muted-foreground font-medium flex-shrink-0">Başlangıç saati</p>
+            <div className="space-y-6 px-0.5 pt-4 pb-1">
+              <input
+                type="text"
+                placeholder="An adı (ör. Pasta kesimi, Sürpriz)"
+                aria-label="An adı"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className={field}
+              />
+              <label className="block max-w-xs text-[#55555B]">
+                Başlangıç saati
                 <input
                   type="time"
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:border-foreground/40 transition-colors"
+                  className={field}
                 />
-              </div>
+              </label>
               <textarea
                 placeholder="Not (isteğe bağlı)"
+                aria-label="Not"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
-                className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:border-foreground/40 transition-colors"
+                className={`${field} resize-none`}
               />
-              <div className="flex gap-2">
+              <div className="flex items-center gap-6">
                 <button
+                  type="button"
                   onClick={handleAdd}
-                  disabled={!label.trim()}
-                  className="px-5 py-2 rounded-full text-xs font-medium bg-foreground text-background hover:opacity-90 transition-opacity disabled:opacity-40"
+                  disabled={!name.trim()}
+                  className={primary}
                 >
                   Ekle
                 </button>
                 <button
+                  type="button"
                   onClick={() => setOpen(false)}
-                  className="px-5 py-2 rounded-full text-xs font-medium border border-border text-muted-foreground hover:border-foreground/40 transition-colors"
+                  className={`text-[#55555B] ${textButton}`}
                 >
                   İptal
                 </button>
@@ -430,6 +396,26 @@ function CustomMomentForm({ onAdd }: { onAdd: (m: CustomMoment) => void }) {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+function CustomMomentRow({ moment, onRemove }: { moment: CustomMoment; onRemove: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-[#0E0E10]/15 py-4">
+      <p className="min-w-0">
+        <span>{moment.label}</span>
+        {moment.startTime && <span className="ml-3 tabular-nums text-[#55555B]">{moment.startTime}</span>}
+        {moment.note && <span className="text-[#55555B]"> — {moment.note}</span>}
+      </p>
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`${moment.label} anını kaldır`}
+        className={`shrink-0 text-[#55555B] ${textButton}`}
+      >
+        Kaldır
+      </button>
     </div>
   );
 }
@@ -464,37 +450,30 @@ export default function StepMoments({ data, update, onNext }: Props) {
 
   if (moments.length === 0) {
     return (
-      <div className="space-y-6">
-        <p className="text-sm text-muted-foreground">
+      <div className="mx-auto max-w-2xl">
+        <p className="text-center text-[#55555B]">
           Bu etkinlik türü için önemli anlar henüz tanımlanmadı.
         </p>
-        <CustomMomentForm onAdd={addCustomMoment} />
-        {customMoments.map((cm) => (
-          <div key={cm.id} className="flex items-center justify-between rounded-2xl border border-border px-4 py-3">
-            <span className="text-sm">{cm.emoji} {cm.label} {cm.startTime && <span className="text-xs text-muted-foreground ml-2">{cm.startTime}</span>}</span>
-            <button onClick={() => removeCustomMoment(cm.id)} className="text-xs text-muted-foreground hover:text-foreground">✕</button>
-          </div>
-        ))}
-        <button
-          onClick={onNext}
-          className="inline-flex items-center gap-2 bg-foreground text-background px-6 py-3 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
-        >
+        <div className="mt-8 border-t border-[#0E0E10]/15">
+          <CustomMomentForm onAdd={addCustomMoment} />
+          {customMoments.map((cm) => (
+            <CustomMomentRow key={cm.id} moment={cm} onRemove={() => removeCustomMoment(cm.id)} />
+          ))}
+        </div>
+        <button type="button" onClick={onNext} className={`mt-10 w-full ${primary}`}>
           Devam
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
         </button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground leading-relaxed -mt-2">
+    <div className="mx-auto max-w-2xl">
+      <p className="mx-auto -mt-6 max-w-[48ch] text-center leading-relaxed text-[#55555B] lg:-mt-10">
         Her an için müzik yönlendirmesi almak ister misin? Önemli olmayan anları atlayabilirsin.
       </p>
 
-      <div className="space-y-3">
+      <div className="mt-8 border-t border-[#0E0E10]/15">
         {moments.map((moment) => (
           <MomentCard
             key={moment.id}
@@ -505,33 +484,17 @@ export default function StepMoments({ data, update, onNext }: Props) {
           />
         ))}
 
-        {/* Custom moments already added */}
+        {/* Eklenmiş özel anlar */}
         {customMoments.map((cm) => (
-          <div key={cm.id} className="flex items-center justify-between rounded-2xl border border-border px-4 py-3 bg-secondary/30">
-            <div className="flex items-center gap-2 text-sm">
-              <span>{cm.emoji}</span>
-              <span className="font-medium text-foreground">{cm.label}</span>
-              {cm.startTime && <span className="text-xs text-muted-foreground font-mono">{cm.startTime}</span>}
-              {cm.note && <span className="text-xs text-muted-foreground">— {cm.note}</span>}
-            </div>
-            <button onClick={() => removeCustomMoment(cm.id)} className="text-xs text-muted-foreground hover:text-foreground ml-3">✕</button>
-          </div>
+          <CustomMomentRow key={cm.id} moment={cm} onRemove={() => removeCustomMoment(cm.id)} />
         ))}
 
         <CustomMomentForm onAdd={addCustomMoment} />
       </div>
 
-      <div className="pt-2">
-        <button
-          onClick={onNext}
-          className="inline-flex items-center gap-2 bg-foreground text-background px-6 py-3 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
-        >
-          Devam
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      </div>
+      <button type="button" onClick={onNext} className={`mt-10 w-full ${primary}`}>
+        Devam
+      </button>
     </div>
   );
 }

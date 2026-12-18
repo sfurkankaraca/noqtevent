@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useMemo, useState, Suspense } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
+import VitrinHeader from "@/components/vitrin/VitrinHeader";
+import VitrinPage from "@/components/vitrin/VitrinPage";
 import {
   MUSIC_CONCEPTS,
   EVENT_TYPES,
@@ -20,10 +23,6 @@ function getConceptsByIds(ids: string[]) {
     .filter(Boolean) as typeof MUSIC_CONCEPTS;
 }
 
-function getServiceLabel(id: string) {
-  return PARTNER_SERVICES.find((s) => s.id === id)?.label ?? id;
-}
-
 function getServicesByCategory(ids: string[]) {
   const groups: Record<string, string[]> = {};
   ids.forEach((id) => {
@@ -35,35 +34,48 @@ function getServicesByCategory(ids: string[]) {
   return groups;
 }
 
-const SECTION_LABELS: Record<string, { label: string; emoji: string; desc: string }> = {
-  karsilama: { label: "Karşılama & Kokteyl", emoji: "🥂", desc: "Misafir kabulü ve ilk izlenim" },
-  anaKutlama: { label: "Ana Kutlama", emoji: "✨", desc: "Gecenin kalbi" },
-  afterParti: { label: "After Parti", emoji: "🌙", desc: "Kapanış ve dans zirve" },
+const SECTION_LABELS: Record<string, { label: string; desc: string }> = {
+  karsilama: { label: "Karşılama & Kokteyl", desc: "Misafir kabulü ve ilk izlenim" },
+  anaKutlama: { label: "Ana Kutlama", desc: "Gecenin kalbi" },
+  afterParti: { label: "After Parti", desc: "Kapanış ve dans zirve" },
 };
+
+// Vitrin dili: köşesiz, gölgesiz, ince çizgiler
+const smallCaps = "text-[13px] font-medium uppercase tracking-[0.03em]";
+const line = "border-[#0E0E10]/15";
+const textBtn = "min-h-11 cursor-pointer uppercase transition-opacity hover:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E0E10]";
+
+function formatDate(iso: string) {
+  return new Date(iso + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+}
 
 export default function OzetPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-muted-foreground text-sm">Yükleniyor…</div>}>
-      <OzetContent />
-    </Suspense>
+    <VitrinPage className="min-h-dvh print:bg-white">
+      <div className="print:hidden">
+        <VitrinHeader />
+      </div>
+      <Suspense fallback={<p className="flex min-h-dvh items-center justify-center text-[15px] text-[#55555B]">Yükleniyor…</p>}>
+        <OzetContent />
+      </Suspense>
+    </VitrinPage>
   );
 }
 
 function OzetContent() {
   const searchParams = useSearchParams();
-  const [data, setData] = useState<PlannerData | null>(null);
-  const [generatedAt] = useState(() => new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }));
-
-  useEffect(() => {
+  // Statik sayfada useSearchParams, Suspense altını yalnız istemcide çizer; çözümleme tarayıcıda olur.
+  const data = useMemo<PlannerData | null>(() => {
     const raw = searchParams.get("d");
-    if (!raw) return;
+    if (!raw) return null;
     try {
-      const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
-      setData(decoded);
+      return JSON.parse(decodeURIComponent(escape(atob(raw))));
     } catch {
-      // invalid data
+      return null; // invalid data
     }
   }, [searchParams]);
+  const [generatedAt] = useState(() => new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }));
+  const [draftNo] = useState(() => Date.now().toString(36).toUpperCase().slice(-6));
 
   if (!data) return null;
 
@@ -82,214 +94,171 @@ function OzetContent() {
 
   return (
     <>
-      {/* Print button — hidden in print */}
-      <div className="print:hidden fixed bottom-6 right-6 z-50 flex gap-3">
-        <button
-          onClick={() => window.print()}
-          className="flex items-center gap-2 bg-foreground text-background px-5 py-3 rounded-full text-sm font-medium shadow-lg hover:opacity-90 transition-opacity"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
-          </svg>
-          PDF Olarak Kaydet
-        </button>
-        <button
-          onClick={() => window.close()}
-          className="flex items-center gap-2 border border-border bg-white text-foreground px-4 py-3 rounded-full text-sm font-medium shadow-lg hover:bg-secondary transition-colors"
-        >
-          Kapat
-        </button>
+      {/* Eylem çubuğu — baskıda gizli */}
+      <div className={`print:hidden fixed inset-x-0 bottom-0 z-30 border-t ${line} bg-[#FAFAFB]/90 backdrop-blur-sm`}>
+        <div className={`mx-auto flex max-w-3xl items-center justify-between gap-6 px-5 ${smallCaps}`}>
+          <button type="button" onClick={() => window.print()} className={`${textBtn} underline decoration-1 underline-offset-[6px]`}>
+            PDF Olarak Kaydet
+          </button>
+          <button type="button" onClick={() => window.close()} className={textBtn}>
+            Kapat
+          </button>
+        </div>
       </div>
 
-      <div className="min-h-screen bg-white font-sans print:text-[11pt]">
+      <div className="mx-auto max-w-3xl px-5 pt-28 pb-32 print:max-w-none print:px-0 print:pt-0 print:pb-0 print:text-[11pt] lg:pt-36">
         <style>{`
           @media print {
             @page { margin: 15mm 15mm 15mm 15mm; size: A4; }
-            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff !important; }
             .page-break { page-break-before: always; }
           }
         `}</style>
 
-        {/* ─── HEADER ─── */}
-        <header className="px-12 pt-10 pb-8 border-b border-gray-200 flex items-start justify-between print:px-0 print:pt-0">
+        {/* ─── BELGE BAŞLIĞI ─── */}
+        <header className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b ${line} pb-6`}>
           <div>
-            <div className="text-2xl font-bold tracking-tight text-gray-900" style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: "28px" }}>
-              NOQT
-            </div>
-            <div className="text-xs text-gray-400 tracking-widest uppercase mt-0.5">Deneyim Stüdyosu</div>
+            {/* Ekranda logo üstteki menü çubuğunda; baskıda belgenin kendi başlığında */}
+            <Image src="/vitrin/noqt-yazi.png" alt="noqt events" width={480} height={136} className="mb-3 hidden h-[21px] w-auto brightness-0 print:block" />
+            <p className={smallCaps}>Deneyim Stüdyosu</p>
           </div>
-          <div className="text-right">
-            <div className="text-xs text-gray-400 uppercase tracking-widest">Etkinlik Deneyim Taslağı</div>
-            <div className="text-xs text-gray-400 mt-1">{generatedAt}</div>
+          <div className="text-left sm:text-right">
+            <p className={`${smallCaps} text-[#55555B]`}>Etkinlik Deneyim Taslağı</p>
+            <p className="mt-1 text-[13px] text-[#55555B]">{generatedAt}</p>
           </div>
         </header>
 
-        <main className="px-12 py-8 space-y-8 print:px-0">
-
-          {/* ─── HERO TITLE ─── */}
-          <div className="border-l-4 border-gray-900 pl-5">
-            <h1 className="text-3xl text-gray-900 leading-tight" style={{ fontFamily: "Georgia, serif", fontWeight: 400 }}>
+        <main>
+          {/* ─── BAŞLIK ─── */}
+          <div className="py-16 text-center print:py-10 lg:py-20">
+            <h1 className="mx-auto max-w-[22ch] text-[clamp(28px,2.75vw,48px)] leading-[1.2] tracking-[0.03em] text-balance">
               {getEventLabel(data.eventType)} Deneyimi
             </h1>
             {data.eventDate && (
-              <p className="text-gray-500 mt-1 text-sm">
-                📅 {new Date(data.eventDate + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
-              </p>
+              <p className="mt-4 text-[#55555B]">{formatDate(data.eventDate)}</p>
             )}
           </div>
 
           {/* ─── MÜŞTERİ BİLGİLERİ + ETKİNLİK DETAYLARI ─── */}
-          <div className="grid grid-cols-2 gap-6">
-            {/* Müşteri */}
-            <div className="bg-gray-50 rounded-2xl p-6 space-y-3">
-              <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4">Müşteri Bilgileri</h2>
-              <Row label="Ad Soyad" value={`${data.name} ${data.surname}`} />
-              <Row label="E-posta" value={data.email} />
-              <Row label="Telefon" value={data.phone} />
-              {data.eventDate && (
-                <Row label="Etkinlik Tarihi" value={new Date(data.eventDate + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} />
-              )}
-            </div>
+          <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 sm:gap-8 print:grid-cols-2">
+            <section>
+              <h2 className={`${smallCaps} border-t ${line} pt-5 text-[#55555B]`}>Müşteri Bilgileri</h2>
+              <dl className="mt-3">
+                <Row label="Ad Soyad" value={`${data.name} ${data.surname}`} />
+                <Row label="E-posta" value={data.email} />
+                <Row label="Telefon" value={data.phone} />
+                {data.eventDate && <Row label="Etkinlik Tarihi" value={formatDate(data.eventDate)} />}
+              </dl>
+            </section>
 
-            {/* Etkinlik detayları */}
-            <div className="bg-gray-50 rounded-2xl p-6 space-y-3">
-              <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4">Etkinlik Detayları</h2>
-              <Row label="Etkinlik Türü" value={getEventLabel(data.eventType)} />
-              {data.guestType && <Row label="Misafir Profili" value={data.guestType} />}
-              {data.hasChildren && <Row label="Çocuklar" value="Evet, çocuklar katılacak" />}
-              {data.venueType && <Row label="Mekan" value={data.venueType} />}
-              {data.hasVenue !== null && <Row label="Mekan Durumu" value={data.hasVenue ? "Mekan seçildi" : "Mekan aranıyor"} />}
-            </div>
+            <section>
+              <h2 className={`${smallCaps} border-t ${line} pt-5 text-[#55555B]`}>Etkinlik Detayları</h2>
+              <dl className="mt-3">
+                <Row label="Etkinlik Türü" value={getEventLabel(data.eventType)} />
+                {data.guestType && <Row label="Misafir Profili" value={data.guestType} />}
+                {data.hasChildren && <Row label="Çocuklar" value="Evet, çocuklar katılacak" />}
+                {data.venueType && <Row label="Mekan" value={data.venueType} />}
+                {data.hasVenue !== null && <Row label="Mekan Durumu" value={data.hasVenue ? "Mekan seçildi" : "Mekan aranıyor"} />}
+              </dl>
+            </section>
           </div>
 
-          {/* ─── ETKİNLİK AKIŞI / MÜZİK PROGRAMı ─── */}
+          {/* ─── ETKİNLİK AKIŞI / MÜZİK PROGRAMI ─── */}
           {sectionEntries.length > 0 && (
-            <section>
+            <section className="mt-20 print:mt-12">
               <SectionTitle>Müzik Akışı & Konseptler</SectionTitle>
-              <div className="space-y-5">
+              <ol className="space-y-10">
                 {sectionEntries.map(({ key, section }, idx) => {
                   const meta = SECTION_LABELS[key];
                   const concepts = getConceptsByIds(section.conceptIds as string[]);
-                  const isLast = idx === sectionEntries.length - 1;
 
                   return (
-                    <div key={key} className="relative">
-                      {/* Timeline line */}
-                      {!isLast && (
-                        <div className="absolute left-5 top-12 bottom-0 w-px bg-gray-200" />
-                      )}
-
-                      <div className="flex gap-4">
-                        {/* Timeline dot */}
-                        <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-base z-10">
-                          {meta.emoji}
-                        </div>
-
-                        <div className="flex-1 pb-6">
-                          <div className="flex items-baseline gap-3 mb-1">
-                            <h3 className="font-semibold text-gray-900 text-base">{meta.label}</h3>
-                            {"startTime" in section && section.startTime && (
-                              <span className="text-xs text-gray-400 font-mono">{String(section.startTime)}</span>
-                            )}
-                          </div>
-                          <p className="text-xs text-gray-400 mb-3">{meta.desc}</p>
-
-                          {/* Style badge */}
-                          {"style" in section && typeof section.style === "string" && section.style && (
-                            <span className="inline-block mb-3 text-xs px-3 py-1 bg-gray-100 text-gray-600 rounded-full">
-                              {section.style === "modern" ? "✨ Modern" : section.style === "traditional" ? "🎵 Geleneksel" : section.style}
-                            </span>
+                    <li key={key} className="grid grid-cols-[2.5ch_1fr] gap-3 break-inside-avoid sm:grid-cols-[3ch_1fr] sm:gap-4">
+                      <span className="text-[clamp(22px,2vw,32px)] leading-tight text-[#0E0E10]/30">{idx + 1}</span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <h3 className="text-[clamp(22px,2vw,32px)] leading-tight">{meta.label}</h3>
+                          {"startTime" in section && section.startTime && (
+                            <span className="text-[15px] tabular-nums text-[#55555B]">{String(section.startTime)}</span>
                           )}
-
-                          {/* Concepts */}
-                          <div className="flex flex-wrap gap-2">
-                            {concepts.map((c) => (
-                              <div key={c.id} className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2 bg-white">
-                                <span className="text-sm">{c.emoji}</span>
-                                <div>
-                                  <div className="text-xs font-semibold text-gray-800">{c.name}</div>
-                                  <div className="text-[10px] text-gray-400 leading-tight">{c.atmosphere.slice(0, 2).join(" · ")}</div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
                         </div>
+                        <p className="mt-1 text-[#55555B]">{meta.desc}</p>
+
+                        {"style" in section && typeof section.style === "string" && section.style && (
+                          <p className={`mt-3 ${smallCaps}`}>
+                            {section.style === "modern" ? "Modern" : section.style === "traditional" ? "Geleneksel" : section.style}
+                          </p>
+                        )}
+
+                        <ul className={`mt-4 border-t ${line}`}>
+                          {concepts.map((c) => (
+                            <li key={c.id} className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b ${line} py-3`}>
+                              <span>{c.name}</span>
+                              <span className="text-[13px] text-[#55555B]">{c.atmosphere.slice(0, 2).join(" · ")}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ol>
             </section>
           )}
 
           {/* ─── ÖNEMLİ ANLAR ─── */}
           {hasMoments && (
-            <section>
+            <section className="mt-20 print:mt-12">
               <SectionTitle>Önemli Anlar</SectionTitle>
-              <div className="space-y-3">
+              <ul className={`border-t ${line}`}>
                 {importantMoments.map(([momentId, sel]) => {
                   const allMoments = Object.values(EVENT_MOMENTS).flat();
                   const momentMeta = allMoments.find((m) => m.id === momentId);
+                  const tags = [
+                    ...(sel.moods ?? []),
+                    sel.energy ? (sel.energy === "slow" ? "Slow" : sel.energy === "medium" ? "Orta Tempo" : "Hareketli") : null,
+                    sel.musicPref ? (sel.musicPref === "local" ? "Yerli" : sel.musicPref === "international" ? "Yabancı" : "Karışık") : null,
+                  ].filter(Boolean);
                   return (
-                  <div key={momentId} className="flex items-start gap-4 bg-gray-50 rounded-xl px-4 py-3">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm">{momentMeta?.emoji ?? "⭐"}</div>
-                    <div className="flex-1">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-sm font-semibold text-gray-800">{momentMeta?.label ?? momentId.replace(/-/g, " ")}</span>
-                        {sel.startTime && <span className="text-xs text-gray-400 font-mono">{sel.startTime}</span>}
+                    <li key={momentId} className={`break-inside-avoid border-b ${line} py-4`}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                        <span className="text-lg">{momentMeta?.label ?? momentId.replace(/-/g, " ")}</span>
+                        {sel.startTime && <span className="text-[15px] tabular-nums text-[#55555B]">{sel.startTime}</span>}
                       </div>
-                      <div className="flex flex-wrap gap-1.5 mt-1.5">
-                        {sel.moods?.map((m) => (
-                          <span key={m} className="text-[10px] px-2 py-0.5 bg-white border border-gray-200 rounded-full text-gray-600">{m}</span>
-                        ))}
-                        {sel.energy && (
-                          <span className="text-[10px] px-2 py-0.5 bg-white border border-gray-200 rounded-full text-gray-500">
-                            {sel.energy === "slow" ? "Slow" : sel.energy === "medium" ? "Orta Tempo" : "Hareketli"}
-                          </span>
-                        )}
-                        {sel.musicPref && (
-                          <span className="text-[10px] px-2 py-0.5 bg-white border border-gray-200 rounded-full text-gray-500">
-                            {sel.musicPref === "local" ? "Yerli" : sel.musicPref === "international" ? "Yabancı" : "Karışık"}
-                          </span>
-                        )}
-                      </div>
+                      {tags.length > 0 && <p className="mt-1 text-[15px] text-[#55555B]">{tags.join(" · ")}</p>}
                       {sel.customSong?.name && (
-                        <p className="text-[10px] text-gray-500 mt-1">🎵 {sel.customSong.name}</p>
+                        <p className="mt-1 text-[15px] text-[#55555B]">Şarkı: {sel.customSong.name}</p>
                       )}
-                    </div>
-                  </div>
+                    </li>
                   );
                 })}
 
                 {customMoments.map((cm) => (
-                  <div key={cm.id} className="flex items-start gap-4 bg-gray-50 rounded-xl px-4 py-3">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm">{cm.emoji}</div>
-                    <div className="flex-1">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-sm font-semibold text-gray-800">{cm.label}</span>
-                        {cm.startTime && <span className="text-xs text-gray-400 font-mono">{cm.startTime}</span>}
-                      </div>
-                      {cm.note && <p className="text-xs text-gray-500 mt-0.5">{cm.note}</p>}
+                  <li key={cm.id} className={`break-inside-avoid border-b ${line} py-4`}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <span className="text-lg">{cm.label}</span>
+                      {cm.startTime && <span className="text-[15px] tabular-nums text-[#55555B]">{cm.startTime}</span>}
                     </div>
-                  </div>
+                    {cm.note && <p className="mt-1 text-[15px] text-[#55555B]">{cm.note}</p>}
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
 
           {/* ─── SEÇİLEN HİZMETLER ─── */}
           {hasServices && (
-            <section>
+            <section className="mt-20 print:mt-12">
               <SectionTitle>Talep Edilen Hizmetler</SectionTitle>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 print:grid-cols-2">
                 {Object.entries(serviceGroups).map(([category, labels]) => (
-                  <div key={category} className="bg-gray-50 rounded-xl p-4">
-                    <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-2">{category}</p>
-                    <div className="flex flex-wrap gap-1.5">
+                  <div key={category} className="break-inside-avoid">
+                    <p className={`${smallCaps} text-[#55555B]`}>{category}</p>
+                    <ul className="mt-2 space-y-1">
                       {labels.map((label) => (
-                        <span key={label} className="text-xs px-2.5 py-1 bg-white border border-gray-200 rounded-full text-gray-700">{label}</span>
+                        <li key={label}>{label}</li>
                       ))}
-                    </div>
+                    </ul>
                   </div>
                 ))}
               </div>
@@ -297,26 +266,20 @@ function OzetContent() {
           )}
 
           {/* ─── NOQT NOTU ─── */}
-          <section className="bg-gray-900 rounded-2xl p-6 text-white">
-            <div className="flex gap-4 items-start">
-              <div className="text-2xl mt-0.5">💡</div>
-              <div>
-                <h3 className="font-semibold text-white mb-1">Bu belge hakkında</h3>
-                <p className="text-gray-300 text-sm leading-relaxed">
-                  Bu taslak, {data.name} {data.surname} ile yapılan deneyim planlama oturumu sonucunda oluşturulmuştur.
-                  Konsept seçimleri ve hizmet talepleri kesinleşmeden önce NOQT ekibi ile detaylı görüşme yapılacaktır.
-                  Fiyat bilgisi bu belgede yer almamaktadır.
-                </p>
-              </div>
-            </div>
+          <section className={`mt-20 break-inside-avoid border-y ${line} py-8 print:mt-12`}>
+            <h3 className={smallCaps}>Bu belge hakkında</h3>
+            <p className="mt-3 max-w-[60ch] leading-relaxed text-[#55555B]">
+              Bu taslak, {data.name} {data.surname} ile yapılan deneyim planlama oturumu sonucunda oluşturulmuştur.
+              Konsept seçimleri ve hizmet talepleri kesinleşmeden önce NOQT ekibi ile detaylı görüşme yapılacaktır.
+              Fiyat bilgisi bu belgede yer almamaktadır.
+            </p>
           </section>
 
-          {/* ─── FOOTER ─── */}
-          <footer className="pt-4 border-t border-gray-200 flex items-center justify-between text-xs text-gray-400">
+          {/* ─── ALT BİLGİ ─── */}
+          <footer className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px] text-[#55555B]">
             <span>NOQT Deneyim Stüdyosu — noqt.events</span>
-            <span>Taslak No: {Date.now().toString(36).toUpperCase().slice(-6)}</span>
+            <span className="tabular-nums">Taslak No: {draftNo}</span>
           </footer>
-
         </main>
       </div>
     </>
@@ -325,18 +288,15 @@ function OzetContent() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 text-sm">
-      <span className="text-gray-400 flex-shrink-0">{label}</span>
-      <span className="text-gray-800 font-medium text-right">{value}</span>
+    <div className={`flex items-baseline justify-between gap-4 border-b ${line} py-3 text-[15px]`}>
+      <dt className="shrink-0 text-[#55555B]">{label}</dt>
+      <dd className="min-w-0 text-right break-words">{value}</dd>
     </div>
   );
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 mb-5">
-      <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-widest">{children}</h2>
-      <div className="flex-1 h-px bg-gray-200" />
-    </div>
+    <h2 className={`mb-8 border-t ${line} pt-5 text-[clamp(22px,2vw,28px)] leading-tight`}>{children}</h2>
   );
 }

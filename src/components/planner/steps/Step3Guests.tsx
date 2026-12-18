@@ -1,6 +1,7 @@
 "use client";
 
 import { GUEST_TYPES, type PlannerData } from "../PlannerStore";
+import { option } from "./ui";
 
 type Props = {
   data: PlannerData;
@@ -15,25 +16,18 @@ export default function Step3Guests({ data, update, onNext }: Props) {
   };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:gap-3">
       {GUEST_TYPES.map((gt) => {
         const selected = data.guestType === gt.id;
         return (
           <button
             key={gt.id}
+            type="button"
+            aria-pressed={selected}
             onClick={() => select(gt.id)}
-            className={`flex items-center gap-4 p-5 rounded-2xl border-2 text-left transition-all duration-200 hover:border-foreground/40 ${
-              selected
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-card text-foreground"
-            }`}
+            className={`py-4 ${option(selected)}`}
           >
-            <div
-              className={`w-3 h-3 rounded-full border-2 flex-shrink-0 transition-colors ${
-                selected ? "bg-background border-background" : "border-border"
-              }`}
-            />
-            <span className="text-sm font-medium">{gt.label}</span>
+            {gt.label}
           </button>
         );
       })}
