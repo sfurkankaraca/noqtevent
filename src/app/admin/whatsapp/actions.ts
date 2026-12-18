@@ -85,13 +85,23 @@ export async function rejectDraft(formData: FormData) {
 }
 
 // "Şöyle yaz" yönlendirmesiyle yeniden taslak
-export async function regenerateDraft(formData: FormData) {
+// Canlı sürümde atılan hata mesajları istemciye gizlenerek gider; taslak
+// üretimi dış servislere (AI Gateway, Supabase) bağlı olduğu için sebebi
+// panelde görebilmek adına hatayı dönüş değeri olarak taşırız.
+export async function regenerateDraft(formData: FormData): Promise<{ error?: string }> {
   await requireAdmin();
   const contactId = str(formData, "contactId");
   const hint = str(formData, "hint") || undefined;
-  await createDraft(contactId, null, hint);
+  try {
+    const draft = await createDraft(contactId, null, hint);
+    if (!draft) return { error: "Ajan boş yanıt döndürdü, tekrar dene." };
+  } catch (e) {
+    console.error("[whatsapp] taslak yeniden yazılamadı", contactId, e);
+    return { error: `Taslak üretilemedi: ${e instanceof Error ? e.message : String(e)}` };
+  }
   revalidatePath("/admin/whatsapp");
   revalidatePath(`/admin/whatsapp/${contactId}`);
+  return {};
 }
 
 export async function sendTemplateToContact(formData: FormData) {

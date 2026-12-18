@@ -17,7 +17,7 @@ export default function DraftEditor({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const run = (fn: (f: FormData) => Promise<void>, extra: Record<string, string> = {}) => {
+  const run = (fn: (f: FormData) => Promise<void | { error?: string }>, extra: Record<string, string> = {}) => {
     setError(null);
     const f = new FormData();
     f.set("contactId", contactId);
@@ -26,7 +26,8 @@ export default function DraftEditor({
     for (const [k, v] of Object.entries(extra)) f.set(k, v);
     start(async () => {
       try {
-        await fn(f);
+        const res = await fn(f);
+        if (res && res.error) { setError(res.error); return; }
         if (fn === approveAndSend) setBody("");
         if (fn === regenerateDraft) setHint("");
       } catch (e) {
