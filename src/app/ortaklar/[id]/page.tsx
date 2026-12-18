@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { data: p } = await supabase.from("partner_profiles").select("business_name, description").eq("id", id).single();
   if (!p) return { title: "Partner Bulunamadı" };
   return {
-    title: `${p.business_name} — NOQT Partnerleri`,
+    title: `${p.business_name} — Partner`,
     description: p.description ?? `${p.business_name} NOQT partner ekosisteminde yer almaktadır.`,
     alternates: { canonical: `${BASE}/ortaklar/${id}` },
   };

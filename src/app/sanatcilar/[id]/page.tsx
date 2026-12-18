@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { data: dj } = await supabase.from("dj_profiles").select("name, bio").eq("id", id).single();
   if (!dj) return { title: "Sanatçı Bulunamadı" };
   return {
-    title: `${dj.name} — NOQT`,
+    title: `${dj.name} — Sanatçı Profili`,
     description: dj.bio ?? `${dj.name} NOQT kadrosunda yer alan DJ/sanatçıdır.`,
     alternates: { canonical: `${BASE}/sanatcilar/${id}` },
   };

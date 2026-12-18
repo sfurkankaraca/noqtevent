@@ -3,7 +3,7 @@ import Navigation from "@/components/layout/Navigation";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-  title: "Gizlilik Politikası — NOQT",
+  title: "Gizlilik Politikası",
   description: "NOQT platformunda kişisel verilerin işlenmesi ve korunmasına ilişkin esaslar.",
   alternates: { canonical: "https://www.noqt.events/gizlilik" },
 };

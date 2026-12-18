@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { SupplyEventRow } from "@/lib/panel/types";
 
-export const metadata = { title: "Etkinlik onayı | NOQT" };
+export const metadata = { title: "Etkinlik onayı" };
 
 type PreviewResult =
   | { ok: false; error: string }

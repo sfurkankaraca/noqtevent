@@ -12,6 +12,14 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://www.noqt.events";
 
 export const metadata: Metadata = {
   alternates: { canonical: BASE_URL },
+  // Paylaşım önizlemesinde ana sayfanın adresi (iç sayfalar kök layout'tan og:url almaz).
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    url: BASE_URL,
+    siteName: "NOQT",
+    images: [{ url: `${BASE_URL}/noqt-og.jpg`, width: 1200, height: 630, alt: "NOQT — Etkinlikler için Müzik Deneyimi" }],
+  },
 };
 
 export default async function Home() {
