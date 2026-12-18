@@ -3,7 +3,7 @@ import Navigation from "@/components/layout/Navigation";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-  title: "Kullanım Koşulları — NOQT",
+  title: "Kullanım Koşulları",
   description: "NOQT hizmetlerini kullanırken geçerli olan şartlar ve koşullar.",
   alternates: { canonical: "https://www.noqt.events/kosullar" },
 };

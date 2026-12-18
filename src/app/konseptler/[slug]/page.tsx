@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { data: c } = await supabase.from("concepts").select("name, description").eq("slug", slug).single();
   if (!c) return { title: "Konsept Bulunamadı" };
   return {
-    title: `${c.name} — NOQT Konseptleri`,
+    title: `${c.name} — Müzik Konsepti`,
     description: c.description ?? undefined,
     alternates: { canonical: `${BASE}/konseptler/${slug}` },
   };

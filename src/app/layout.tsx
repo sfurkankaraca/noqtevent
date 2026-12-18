@@ -53,11 +53,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "tr_TR",
-    url: BASE_URL,
+    // title, description ve url burada verilmez: verilirse her iç sayfanın paylaşım önizlemesi
+    // ana sayfanınki olur. Next.js og:title/og:description'ı sayfanın kendi başlık ve açıklamasından doldurur.
     siteName: "NOQT",
-    title: "NOQT — Etkinlik Müziği: DJ, Canlı Müzik, Ses & Işık | Kayseri & Nevşehir",
-    description:
-      "Kayseri ve Nevşehir'de etkinliklerin müzik deneyimi: DJ ve sanatçı booking, canlı müzisyen, ses & ışık. Düğün, festival, kulüp gecesi, açılış ve kurumsal etkinlikler.",
     images: [
       {
         url: `${BASE_URL}/noqt-og.jpg`,
@@ -69,9 +67,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "NOQT — Etkinlik Müziği: DJ, Canlı Müzik, Ses & Işık | Kayseri & Nevşehir",
-    description:
-      "Kayseri ve Nevşehir'de etkinliklerin müzik deneyimi: DJ, canlı müzik, ses & ışık; düğün, festival, kulüp gecesi ve kurumsal etkinlikler.",
     images: [`${BASE_URL}/noqt-og.jpg`],
   },
   // Kanonik adres burada TANIMLANMAZ: kök layout'taki alternates.canonical

@@ -8,7 +8,7 @@ import { createServiceClient } from "@/lib/supabase";
 const BASE = process.env.NEXT_PUBLIC_URL || "https://www.noqt.events";
 
 export const metadata: Metadata = {
-  title: "Müzik Konseptleri — NOQT",
+  title: "Müzik Konseptleri",
   description: "NOQT'un sunduğu müzik konseptleri. Her etkinlik için doğru atmosferi birlikte yaratıyoruz.",
   alternates: { canonical: `${BASE}/konseptler` },
 };

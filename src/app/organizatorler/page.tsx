@@ -5,7 +5,7 @@ import ArtistsClient from "@/components/sections/ArtistsClient";
 import { createServiceClient } from "@/lib/supabase";
 
 export const metadata: Metadata = {
-  title: "Organizatörler İçin — Kulüp, Festival & Kurumsal | NOQT",
+  title: "Organizatörler İçin — Kulüp, Festival & Kurumsal",
   description: "Kulüp geceleri, festivaller ve kurumsal etkinlikler için DJ ve sanatçı rezervasyonu. Kadromuzu inceleyin, formu doldurun, 48 saatte geri dönüyoruz.",
   alternates: { canonical: "https://www.noqt.events/organizatorler" },
 };

@@ -8,7 +8,7 @@ import { createServiceClient } from "@/lib/supabase";
 import { resolveTabId, tabTypes } from "@/lib/performerTypes";
 
 export const metadata: Metadata = {
-  title: "Sanatçılar — DJ, Solo Sanatçı, Dans Ekibi | NOQT",
+  title: "Sanatçılar — DJ, Solo Sanatçı, Dans Ekibi",
   description: "Kayseri ve Nevşehir düğünleri için DJ'ler, solo sanatçılar, trio gruplar, dans ekipleri ve orkestralar. NOQT kadrosuyla tanışın.",
   alternates: { canonical: "https://www.noqt.events/sanatcilar" },
 };

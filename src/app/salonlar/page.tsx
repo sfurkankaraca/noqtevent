@@ -4,7 +4,7 @@ import Footer from "@/components/layout/Footer";
 import VenuePartnershipClient from "@/components/sections/VenuePartnershipClient";
 
 export const metadata: Metadata = {
-  title: "Düğün Salonları ile Ortaklık | NOQT",
+  title: "Düğün Salonları ile Ortaklık",
   description:
     "Kayseri ve Nevşehir düğün salonları için NOQT ortaklık programı. Misafirlerinize en iyi müzik deneyimini önerin, siz de avantajlardan yararlanın.",
   alternates: { canonical: "https://www.noqt.events/salonlar" },
