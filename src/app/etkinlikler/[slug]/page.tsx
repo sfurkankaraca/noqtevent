@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: page.metaDescription,
     keywords: page.keywords,
     openGraph: {
-      title: page.metaTitle,
+      // Sayfa başlığına "%s | NOQT" şablonu eklenir; paylaşım başlığında marka elle eklenir.
+      title: `${page.metaTitle} | NOQT`,
       description: page.metaDescription,
       url: `${BASE}/etkinlikler/${page.slug}`,
       type: "website",

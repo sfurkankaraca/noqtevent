@@ -23,7 +23,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "dugun-dj",
     emoji: "💍",
     title: "Düğün",
-    metaTitle: "Düğün DJ & Müzik Organizasyonu — NOQT",
+    metaTitle: "Düğün DJ & Müzik Organizasyonu",
     metaDescription:
       "Düğününüzün müziğini profesyonelce tasarlayın. Karşılamadan halaya, first dance'den after party'ye kadar eksiksiz müzik deneyimi. Kayseri, Nevşehir ve Kapadokya bölgesinde profesyonel hizmet.",
     keywords: [
@@ -65,7 +65,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "kina-gecesi",
     emoji: "🔥",
     title: "Kına Gecesi",
-    metaTitle: "Kına Gecesi Müziği & DJ — NOQT",
+    metaTitle: "Kına Gecesi Müziği & DJ",
     metaDescription:
       "Kına gecenizi unutulmaz kılan müzik programı. Roman havası, halay, geleneksel ve modern karışım. Profesyonel DJ ve ses sistemi ile kına organizasyonu.",
     keywords: [
@@ -103,7 +103,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "mezuniyet-partisi",
     emoji: "🎓",
     title: "Mezuniyet Partisi",
-    metaTitle: "Mezuniyet Partisi DJ & Organizasyonu — NOQT",
+    metaTitle: "Mezuniyet Partisi DJ & Organizasyonu",
     metaDescription:
       "Mezuniyet gecenizi unutulmaz kılın. Okul balo organizasyonu, mezuniyet partisi DJ, öğrenci gecesi müziği. Kayseri ve Nevşehir bölgesinde profesyonel hizmet.",
     keywords: [
@@ -142,7 +142,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "dogum-gunu-partisi",
     emoji: "🎂",
     title: "Doğum Günü Partisi",
-    metaTitle: "Doğum Günü Partisi DJ & Organizasyonu — NOQT",
+    metaTitle: "Doğum Günü Partisi DJ & Organizasyonu",
     metaDescription:
       "Doğum günü partinizi unutulmaz kılın. Özel doğum günü DJ, kişiselleştirilmiş müzik programı. 18, 21, 30, 40, 50 yaş doğum günleri için profesyonel organizasyon.",
     keywords: [
@@ -182,7 +182,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "bekarliga-veda-bride",
     emoji: "👰",
     title: "Bekarlığa Veda / Bride Party",
-    metaTitle: "Bekarlığa Veda & Bride Party Organizasyonu — NOQT",
+    metaTitle: "Bekarlığa Veda & Bride Party Organizasyonu",
     metaDescription:
       "Bekarlığa veda partisi ve bride party organizasyonu. Özel müzik programı, kişiselleştirilmiş atmosfer. Kayseri, Nevşehir ve Kapadokya bölgesinde hen party ve bachelorette party.",
     keywords: [
@@ -219,7 +219,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "morning-party",
     emoji: "☕",
     title: "Morning Party / Caffeine Club",
-    metaTitle: "Morning Party & Brunch Party DJ — NOQT",
+    metaTitle: "Morning Party & Brunch Party DJ",
     metaDescription:
       "Morning party, brunch party ve sabah etkinlikleri için DJ ve müzik organizasyonu. Afrobeat, organic house, latin vibes ile güne enerjik başlayın.",
     keywords: [
@@ -258,7 +258,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "kurumsal-etkinlik",
     emoji: "🏢",
     title: "Kurumsal Etkinlik",
-    metaTitle: "Kurumsal Etkinlik DJ & Müzik Organizasyonu — NOQT",
+    metaTitle: "Kurumsal Etkinlik DJ & Müzik Organizasyonu",
     metaDescription:
       "Kurumsal etkinlik, şirket partisi ve iş yemeği müzik organizasyonu. Profesyonel DJ, ambiyans müzik, şirket gecesi planlaması. Kayseri ve Nevşehir bölgesinde hizmet.",
     keywords: [
@@ -297,7 +297,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "after-party",
     emoji: "🌙",
     title: "After Party",
-    metaTitle: "After Party DJ & Organizasyonu — NOQT",
+    metaTitle: "After Party DJ & Organizasyonu",
     metaDescription:
       "After party organizasyonu ve DJ hizmeti. Düğün sonrası, etkinlik sonrası after party müziği. Deep house, techno, electronic — gece geç saatlere kadar.",
     keywords: [
@@ -336,7 +336,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "acilis-lansman",
     emoji: "🎉",
     title: "Açılış & Lansman",
-    metaTitle: "Açılış & Lansman Organizasyonu DJ ve Müzik — NOQT",
+    metaTitle: "Açılış & Lansman Organizasyonu DJ ve Müzik",
     metaDescription:
       "Mağaza açılışı, ürün lansmanı ve marka etkinliği için profesyonel DJ, ses sistemi ve atmosfer yönetimi. Kayseri, Nevşehir ve Kapadokya bölgesinde kurumsal etkinlik organizasyonu.",
     keywords: [
@@ -375,7 +375,7 @@ export const EVENT_PAGES: EventPage[] = [
     slug: "ozel-parti",
     emoji: "🥳",
     title: "Özel Parti",
-    metaTitle: "Özel Parti Organizasyonu ve DJ — NOQT",
+    metaTitle: "Özel Parti Organizasyonu ve DJ",
     metaDescription:
       "Doğum günü, yıldönümü, ev partisi ve özel kutlamalar için DJ ve müzik organizasyonu. Kayseri, Nevşehir ve Kapadokya bölgesinde bütçenize göre özel parti çözümleri.",
     keywords: [
