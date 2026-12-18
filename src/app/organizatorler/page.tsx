@@ -1,9 +1,13 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import Navigation from "@/components/layout/Navigation";
-import Footer from "@/components/layout/Footer";
-import ArtistsClient from "@/components/sections/ArtistsClient";
+import Link from "next/link";
+import Image from "next/image";
+import VitrinHeader from "@/components/vitrin/VitrinHeader";
+import VitrinFooter from "@/components/vitrin/VitrinFooter";
+import VitrinPage from "@/components/vitrin/VitrinPage";
+import Words from "@/components/vitrin/Words";
+import ArtistCard from "@/components/vitrin/ArtistCard";
 import { createServiceClient } from "@/lib/supabase";
+import { ARTIST_COLS, type Artist } from "@/lib/artists";
 
 export const metadata: Metadata = {
   title: "Organizatörler İçin — Kulüp, Festival & Kurumsal",
@@ -12,168 +16,101 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  {
-    n: "01",
-    title: "Sanatçıyı seçin",
-    desc: "Kadromuzu inceleyin, dinleyin ve etkinliğinize uygun sanatçıyı belirleyin.",
-  },
-  {
-    n: "02",
-    title: "Rezervasyon formu",
-    desc: "\"Bu sanatçıyla planla\" butonuyla teknik, lojistik ve bütçe bilgilerini iletin.",
-  },
-  {
-    n: "03",
-    title: "48 saat içinde teklif",
-    desc: "Ekibimiz sizi arar, detayları netleştirir; sözleşme ve ödeme planı sunarız.",
-  },
+  { title: "Sanatçıyı seçin", text: "Kadromuzu inceleyin, dinleyin ve etkinliğinize uygun sanatçıyı belirleyin." },
+  { title: "Rezervasyon formu", text: "“Bu sanatçıyla planla” bağlantısıyla teknik, lojistik ve bütçe bilgilerini iletin." },
+  { title: "48 saat içinde teklif", text: "Ekibimiz sizi arar, detayları netleştirir; sözleşme ve ödeme planı sunarız." },
 ];
-
-const TRUST = [
+const FACTS = [
   { value: "50+", label: "Tamamlanan etkinlik" },
-  { value: "48s", label: "Ortalama geri dönüş" },
-  { value: "Sözleşmeli", label: "Her rezervasyon" },
+  { value: "48 sa", label: "Ortalama geri dönüş" },
+  { value: "%100", label: "Sözleşmeli rezervasyon" },
 ];
+const row = "mt-28 grid gap-10 lg:mt-44 lg:grid-cols-[1fr_2fr]";
+const label = "text-[13px] font-medium uppercase tracking-[0.03em]";
+
+async function loadDjs(): Promise<Artist[]> {
+  const supabase = createServiceClient();
+  const query = (sorted: boolean) => {
+    let q = supabase.from("dj_profiles").select(ARTIST_COLS).eq("is_active", true).eq("application_status", "approved").eq("performer_type", "dj");
+    if (sorted) q = q.order("sort_order", { ascending: true });
+    return q.order("created_at", { ascending: true });
+  };
+  let { data, error } = await query(true);
+  if (error) ({ data, error } = await query(false));
+  return (data as Artist[] | null) ?? [];
+}
 
 export default async function OrganizatorlerPage() {
-  const supabase = createServiceClient();
-
-  const { data: rawDjs, error } = await supabase
-    .from("dj_profiles")
-    .select(
-      "id, name, bio, photo_url, photos, focal_points, concept_tags, soundcloud_url, mixcloud_url, youtube_url, instagram_url, spotify_url, website_url, performer_type, city, speciality, preview_video_url, videos, youtube_links"
-    )
-    .eq("is_active", true)
-    .eq("application_status", "approved")
-    .order("created_at", { ascending: true });
-
-  const djs = error || !rawDjs ? [] : rawDjs;
+  const djs = await loadDjs();
 
   return (
-    <>
-      <Navigation />
-      <main>
-        {/* B2B Hero */}
-        <section className="bg-foreground text-background pt-32 pb-20 lg:pt-40 lg:pb-28">
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div className="max-w-3xl">
-              <span className="text-xs tracking-[0.25em] uppercase text-background/40 font-medium">
-                Kulüp · Festival · Kurumsal
-              </span>
-              <h1
-                className="text-5xl lg:text-7xl mt-6 text-background leading-[1.05] tracking-tight"
-                style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-              >
-                Profesyonel etkinlikler için{" "}
-                <em className="italic opacity-70">doğru kadro.</em>
-              </h1>
-              <p className="mt-8 text-lg text-background/60 leading-relaxed max-w-xl">
-                DJ, live act, B2B performans — kadromuzu inceleyin, rezervasyon formunu doldurun. Sözleşme, teknik rider ve ödeme planı dahil.
-              </p>
+    <VitrinPage>
+      <VitrinHeader />
+      <main className="px-5 pt-36 lg:px-[8vw] lg:pt-44">
+        <p className={`vt-fade text-center ${label} text-[#55555B]`}>Kulüp · Festival · Kurumsal</p>
+        <h1 className="mx-auto mt-5 max-w-[22ch] text-center text-[clamp(28px,2.75vw,48px)] leading-[1.2] tracking-[0.03em] text-balance">
+          <Words>Profesyonel etkinlikler için doğru kadro</Words>
+        </h1>
+        <p className="vt-fade mx-auto mt-6 max-w-[48ch] text-center text-lg leading-relaxed text-[#55555B]">
+          DJ, live act ve B2B performans. Sözleşme, teknik rider ve ödeme planı dahil.
+        </p>
+        <nav aria-label="Organizatörler için" className={`vt-fade vt-dim mt-8 flex justify-center gap-x-8 ${label}`}>
+          <a href="#kadro" className="py-2.5">Kadroyu incele</a>
+          <Link href="/iletisim" className="py-2.5">Bize yazın</Link>
+        </nav>
 
-              <div className="flex flex-wrap gap-4 mt-12">
-                <a
-                  href="#kadro"
-                  className="inline-flex items-center gap-2 bg-background text-foreground px-7 py-4 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
-                >
-                  Kadroyu İncele
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                    <path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
-                <Link
-                  href="/iletisim"
-                  className="inline-flex items-center gap-2 border border-background/20 text-background px-6 py-4 rounded-full text-sm font-medium hover:bg-background/10 transition-colors"
-                >
-                  Bize yazın
-                </Link>
+        <figure className="vt-fade mt-14 lg:mt-20">
+          <div className="relative aspect-[4/3] bg-[#E7E7E9] lg:aspect-[16/9]">
+            <Image src="/vitrin/k-sahne.jpg" alt="noqt sahnesinde DJ ve sunucu" fill preload sizes="(min-width: 1024px) 84vw, 100vw" className="object-cover" style={{ objectPosition: "50% 45%" }} />
+          </div>
+        </figure>
+
+        <section className={`vt-rise ${row}`}>
+          <h2 className="text-[28px] leading-tight">Nasıl çalışır</h2>
+          <ol className="space-y-12">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="grid grid-cols-[3ch_1fr] gap-4">
+                <span className="text-[clamp(24px,2.4vw,40px)] leading-tight text-[#0E0E10]/30">{i + 1}</span>
+                <div>
+                  <h3 className="text-[clamp(24px,2.4vw,40px)] leading-tight">{s.title}</h3>
+                  <p className="mt-3 max-w-[52ch] text-lg leading-relaxed text-[#55555B]">{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className={`vt-rise ${row}`}>
+          <h2 className="text-[28px] leading-tight">Kısaca</h2>
+          <dl className="grid grid-cols-3 gap-4">
+            {FACTS.map((f) => (
+              <div key={f.label} className="flex flex-col-reverse justify-end">
+                <dt className="mt-2 text-[#55555B]">{f.label}</dt>
+                <dd className="text-[clamp(32px,5vw,72px)] leading-none">{f.value}</dd>
               </div>
-            </div>
+            ))}
+          </dl>
+        </section>
 
-            {/* Trust stats */}
-            <div className="flex flex-wrap items-center gap-x-10 gap-y-5 mt-16 pt-12 border-t border-background/10">
-              {TRUST.map((t, i) => (
-                <div key={i} className="flex items-center gap-10">
-                  {i > 0 && <div className="h-8 w-px bg-background/15 hidden sm:block" />}
-                  <div>
-                    <div
-                      className="text-3xl text-background leading-none"
-                      style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-                    >
-                      {t.value}
-                    </div>
-                    <div className="mt-1.5 text-xs tracking-[0.15em] uppercase text-background/40">{t.label}</div>
-                  </div>
-                </div>
+        <section id="kadro" className="mt-28 scroll-mt-28 lg:mt-44">
+          <h2 className="vt-rise text-center text-[clamp(28px,2.75vw,48px)] leading-[1.2] tracking-[0.03em]">Kadro</h2>
+          {djs.length === 0 ? (
+            <p className="vt-fade py-24 text-center text-[#55555B]">Kadro şu an listelenmiyor.</p>
+          ) : (
+            <ul className="mt-14 grid grid-cols-2 gap-x-3 gap-y-12 lg:mt-20 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-20">
+              {djs.map((a) => (
+                <li key={a.id} className="vt-fade"><ArtistCard artist={a} /></li>
               ))}
-            </div>
-          </div>
+            </ul>
+          )}
         </section>
 
-        {/* How it works */}
-        <section className="py-20 lg:py-28 bg-[oklch(0.975_0.006_80)]">
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <span className="text-xs tracking-[0.25em] uppercase text-muted-foreground font-medium">
-              Nasıl Çalışır
-            </span>
-            <div className="grid lg:grid-cols-3 gap-8 mt-10">
-              {STEPS.map((s) => (
-                <div key={s.n} className="flex gap-5">
-                  <span
-                    className="text-5xl text-foreground/10 leading-none shrink-0 mt-1"
-                    style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)" }}
-                  >
-                    {s.n}
-                  </span>
-                  <div>
-                    <h3 className="font-medium text-foreground mb-2">{s.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Artist roster */}
-        <section id="kadro" className="py-4 bg-background">
-          <ArtistsClient djs={djs} activeType="dj" />
-        </section>
-
-        {/* CTA */}
-        <section className="py-24 lg:py-32 bg-foreground text-background text-center">
-          <div className="max-w-2xl mx-auto px-6 lg:px-8">
-            <span className="text-xs tracking-[0.25em] uppercase text-background/40 font-medium">
-              Başlayalım
-            </span>
-            <h2
-              className="text-4xl lg:text-5xl mt-5 text-background leading-[1.1]"
-              style={{ fontFamily: "var(--font-instrument-serif, Georgia, serif)", fontWeight: 400 }}
-            >
-              Etkinlik tarihiniz belli mi?{" "}
-              <em className="italic opacity-70">Hemen ayırtın.</em>
-            </h2>
-            <p className="mt-6 text-background/55 text-lg leading-relaxed">
-              Popüler hafta sonları için müsaitlik kısıtlıdır. Kadromuzu inceleyip rezervasyon formunu doldurun, 48 saat içinde geri dönüyoruz.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
-              <a
-                href="#kadro"
-                className="inline-flex items-center gap-2 bg-background text-foreground px-7 py-4 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
-              >
-                Kadroyu İncele
-              </a>
-              <Link
-                href="/iletisim"
-                className="inline-flex items-center gap-2 border border-background/20 text-background px-6 py-4 rounded-full text-sm font-medium hover:bg-background/10 transition-colors"
-              >
-                Bize yazın
-              </Link>
-            </div>
-          </div>
+        <section className="vt-rise mt-32 text-center lg:mt-48">
+          <p className="mx-auto max-w-[32ch] text-[clamp(20px,1.7vw,28px)] leading-[1.45]">Etkinlik tarihiniz belli mi? Popüler hafta sonları için müsaitlik kısıtlı. 48 saat içinde dönüyoruz.</p>
+          <Link href="/iletisim" className="mt-8 inline-block text-[clamp(34px,5vw,72px)] leading-tight underline decoration-1 underline-offset-[0.14em] transition-opacity hover:opacity-50">Hemen ayırtın</Link>
         </section>
       </main>
-      <Footer />
-    </>
+      <VitrinFooter />
+    </VitrinPage>
   );
 }
