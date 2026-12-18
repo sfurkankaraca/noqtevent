@@ -35,7 +35,7 @@ export default function AboutPage() {
         </h1>
         <figure className="vt-fade mt-14 lg:mt-20">
           <div className="relative aspect-[4/3] bg-[#E7E7E9] lg:aspect-[16/9]">
-            <Image src="/vitrin/s-sofra.jpg" alt="" fill preload sizes="(min-width: 1024px) 84vw, 100vw" className="object-cover" style={{ objectPosition: "50% 42%" }} />
+            <Image src="/vitrin/k-sahne.jpg" alt="" fill preload sizes="(min-width: 1024px) 84vw, 100vw" className="object-cover" style={{ objectPosition: "50% 45%" }} />
           </div>
           <figcaption className="mt-3 text-[13px] text-[#66666C]">Temsili görsel</figcaption>
         </figure>
