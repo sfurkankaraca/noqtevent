@@ -85,7 +85,7 @@ export default async function EventLandingPage({ params }: Props) {
     ],
   };
 
-  const [cover, second] = EVENT_IMAGES[page.slug] ?? ["/vitrin/s-sofra.jpg", "/vitrin/s-mum.jpg"];
+  const [cover, second] = EVENT_IMAGES[page.slug] ?? ["/vitrin/k-ikram.jpg", "/vitrin/k-gunbatimi.jpg"];
   const title = page.title.split(" / ")[0];
   const label = "text-[13px] font-medium uppercase tracking-[0.03em]";
 

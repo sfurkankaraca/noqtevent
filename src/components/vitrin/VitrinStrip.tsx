@@ -160,7 +160,7 @@ export default function VitrinStrip() {
           style={place(offset(i, start))}
         >
           <span className="vt-fade block h-11 overflow-hidden text-[13px] leading-[1.35] font-medium tracking-[0.03em] whitespace-nowrap uppercase">
-            {v.title}
+            <span lang={v.lang}>{v.title}</span>
             <br />
             {v.sub}
           </span>
