@@ -99,13 +99,19 @@ export default function BookingForm({ artists, inquiries = [], booking, items: i
 
   // Ücret boş bırakıldıysa kalem tutarları toplamı kullanılır — admin'in
   // kalemleri girip toplamı yazmayı unutması kaydı engellememeli.
+  // Oran alanları: boşsa varsayılan, 0 dahil yazılan değer olduğu gibi (0–100).
+  // `parseFloat(x) || 25` 0'ı boş sayıp varsayılana döndürüyordu.
+  const rateOr = (v: string, fallback: number) => {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : fallback;
+  };
   const feeNum = parseFloat(fee) || itemsTotal;
-  const commission = feeNum * (parseFloat(commissionRate) / 100);
+  const commission = feeNum * (rateOr(commissionRate, 15) / 100);
   const artistNet = feeNum - commission;
-  const prepayPrice = calcPrepayPrice(feeNum, parseFloat(prepayMarkupRate) || 25);
+  const prepayPrice = calcPrepayPrice(feeNum, rateOr(prepayMarkupRate, 25));
   // Kapora yalnızca ön ödemeli (kaporalı) planda uygulanır — bu yüzden vade
   // farklı toplamdan hesaplanır, peşin ücretten değil (paymentPlan.ts ile aynı mantık)
-  const deposit = prepayPrice * (parseFloat(depositRate) / 100);
+  const deposit = prepayPrice * (rateOr(depositRate, 30) / 100);
   const remaining = prepayPrice - deposit;
 
   // Tam aktarım (sanatçı, mekan, notlar dahil) server tarafında yapılır
@@ -147,9 +153,9 @@ export default function BookingForm({ artists, inquiries = [], booking, items: i
           venue_city: venueCity || null,
           venue_address: venueAddress || null,
           fee: feeNum,
-          commission_rate: parseFloat(commissionRate) || 15,
-          deposit_rate: parseFloat(depositRate) || 30,
-          prepay_markup_rate: parseFloat(prepayMarkupRate) || 25,
+          commission_rate: rateOr(commissionRate, 15),
+          deposit_rate: rateOr(depositRate, 30),
+          prepay_markup_rate: rateOr(prepayMarkupRate, 25),
           travel_required: travel,
           accommodation_required: accommodation,
           advance_amount: parseFloat(advance) || 0,
@@ -403,7 +409,7 @@ export default function BookingForm({ artists, inquiries = [], booking, items: i
             <div className="space-y-1.5 border-l border-border pl-3">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wide mb-0.5">Ön Ödemeli (Kaporalı) Plan</p>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Vade farklı toplam (%{prepayMarkupRate})</span>
+                <span className="text-muted-foreground">Vade farklı toplam (%{rateOr(prepayMarkupRate, 25)})</span>
                 <span className="font-medium">{prepayPrice.toLocaleString("tr-TR")} ₺</span>
               </div>
               <div className="flex justify-between">
